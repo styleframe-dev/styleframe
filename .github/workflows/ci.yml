@@ -28,8 +28,8 @@ jobs:
   build:
     name: Build Packages
     runs-on: ubuntu-latest
-    needs: detect-changes
-    if: ${{ !cancelled() && needs.detect-changes.outputs.code != 'false' }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -60,8 +60,8 @@ jobs:
   build-docs:
     name: Build Docs
     runs-on: ubuntu-latest
-    needs: detect-changes
-    if: ${{ !cancelled() && needs.detect-changes.outputs.docs != 'false' }}
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.source != 'false' || needs.changes.outputs.docs != 'false') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -152,8 +152,8 @@ jobs:
   build-app:
     name: Build App
     runs-on: ubuntu-latest
-    needs: detect-changes
-    if: ${{ !cancelled() && needs.detect-changes.outputs.code != 'false' }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -262,46 +262,94 @@ jobs:
           slug: styleframe-dev/styleframe
           fail_ci_if_error: false
 
-  # Sorts the changed files, so a change that no job reads, like the Version Packages PR, skips the
-  # build and test jobs. `.github/scripts/detect-changes.mjs` lists what counts. Each gate tests
+  # Decides which jobs a change needs, so a change no job reads, like the Version Packages PR or
+  # its merge, skips the build and test jobs. Each call returns `false` when no changed file matches
+  # its paths, or when the diff only versions packages. Any error returns `true`, and each gate tests
   # `!= 'false'`, so an empty output, from a failed job, runs every job.
-  detect-changes:
-    name: Detect Changes
+  changes:
+    name: Changes
     runs-on: ubuntu-latest
     outputs:
-      code: ${{ steps.check.outputs.code }}
-      docs: ${{ steps.check.outputs.docs }}
-      run-integration: ${{ steps.check.outputs.run-integration }}
+      source: ${{ steps.source.outputs.source }}
+      docs: ${{ steps.docs.outputs.source }}
+      integration: ${{ steps.integration.outputs.source }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: Check for relevant changes
-        id: check
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          # A pull request is judged by its net diff, and a push by the commits it pushed.
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            BASE_SHA=$(git merge-base "origin/$BASE_REF" HEAD) || BASE_SHA=""
-          else
-            BASE_SHA=$BEFORE_SHA
-          fi
-          BASE_SHA=$BASE_SHA node .github/scripts/detect-changes.mjs
+      # Gates every build, lint, type and test job. The package and app trees are listed whole, so
+      # a new kind of file in them still runs the suite. The file types after them are every file
+      # `oxfmt --check` reads, wherever it sits, so only Markdown outside those trees, `LICENSE`
+      # files and docs media skip.
+      - name: Check for source changes
+        id: source
+        uses: uxfront-com/.github/.github/actions/changes@3ca0de5dfe31219304bb8b32114a9b97ec281337 # main
+        with:
+          paths: |
+            engine/**
+            theme/**
+            tooling/**
+            config/**
+            testing/**
+            apps/app/**
+            apps/shared/**
+            apps/playground/**
+            apps/storybook/**
+            apps/docs/*
+            apps/docs/app/**
+            apps/docs/modules/**
+            apps/docs/scripts/**
+            apps/docs/server/**
+            apps/docs/test/**
+            .github/**
+            .husky/**
+            .*
+            pnpm-lock.yaml
+            **/*.ts
+            **/*.mts
+            **/*.cts
+            **/*.tsx
+            **/*.js
+            **/*.mjs
+            **/*.cjs
+            **/*.jsx
+            **/*.vue
+            **/*.css
+            **/*.scss
+            **/*.less
+            **/*.html
+            **/*.json
+            **/*.jsonc
+            **/*.json5
+            **/*.webmanifest
+            **/*.yml
+            **/*.yaml
+            **/*.toml
 
-      - name: Test the change filter
-        run: node --test .github/scripts/detect-changes.test.mjs
+      # Also gates Build Docs, which reads the docs content and media too.
+      - name: Check for docs changes
+        id: docs
+        uses: uxfront-com/.github/.github/actions/changes@3ca0de5dfe31219304bb8b32114a9b97ec281337 # main
+        with:
+          paths: apps/docs/**
+
+      # Gates Integration Tests on a pull request, as before.
+      - name: Check for engine or tooling changes
+        id: integration
+        uses: uxfront-com/.github/.github/actions/changes@3ca0de5dfe31219304bb8b32114a9b97ec281337 # main
+        with:
+          paths: |
+            engine/**
+            tooling/**
 
   integration-tests:
     name: Integration Tests
     # Playwright's Chromium doesn't support ubuntu-26.04, which ubuntu-latest became in October 2026
     runs-on: ubuntu-24.04
-    needs: [build, detect-changes]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.detect-changes.outputs.run-integration != 'false' }}
+    needs: [build, changes]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.integration != 'false') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -342,7 +390,7 @@ jobs:
         lint,
         typecheck,
         unit-tests,
-        detect-changes,
+        changes,
         integration-tests,
       ]
     if: always()
