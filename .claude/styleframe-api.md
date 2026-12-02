@@ -65,6 +65,9 @@ backgroundColor: ref(colorPrimary)
 
 // Reference by name with fallback
 color: ref('color.text', '#333')
+
+// @-prefixed string ref (shorthand)
+color: "@color.primary"
 ```
 
 ---

@@ -5,7 +5,6 @@ Unplugin-based build integration that brings Styleframe to modern bundlers. Tran
 ## Package Info
 
 - **Name:** `@styleframe/plugin`
-- **Version:** 3.0.0
 - **Type:** ES Module
 - **License:** MIT
 - **Dependencies:** `unplugin`, `jiti`, `tinyglobby`, `importree`, `consola`, `@styleframe/loader`, `@styleframe/scanner`, `@styleframe/transpiler`, `@styleframe/license`
@@ -15,7 +14,7 @@ Unplugin-based build integration that brings Styleframe to modern bundlers. Tran
 
 ## When to Use This Package
 
-- Integrate Styleframe into a Vite, Webpack, Nuxt, Astro, Rollup, Rspack, esbuild, or Farm project
+- Integrate Styleframe into a Vite, Webpack, Nuxt, Astro, Rollup, Rspack, esbuild, Farm, or Bun project
 - Provide `virtual:styleframe` and `virtual:styleframe.css` virtual modules to application code
 - Auto-discover and load `*.styleframe.ts` extension files
 - Generate `.d.ts` type declarations for virtual modules
@@ -84,7 +83,25 @@ import Styleframe from '@styleframe/plugin/rspack';     // Rspack
 import Styleframe from '@styleframe/plugin/farm';       // Farm
 import Styleframe from '@styleframe/plugin/nuxt';       // Nuxt module
 import Styleframe from '@styleframe/plugin/astro';      // Astro integration
+import Styleframe from '@styleframe/plugin/bun';        // Bun
 ```
+
+Projects import the adapters through the `styleframe` barrel, which re-exports every one of them but `bun` (`engine/styleframe/src/plugin/`). Plugins are default exports:
+
+```ts
+// vite.config.ts
+import styleframe from 'styleframe/plugin/vite';
+export default defineConfig({ plugins: [styleframe()] });
+
+// nuxt.config.ts
+export default defineNuxtConfig({ modules: ['styleframe/plugin/nuxt'] });
+
+// astro.config.mjs
+import styleframe from 'styleframe/plugin/astro';
+export default { integrations: [styleframe()] };
+```
+
+A new adapter goes in both packages, with an export in both `package.json` files, or `styleframe/plugin/<bundler>` doesn't resolve.
 
 The `@styleframe/plugin` root export exposes the raw unplugin factory:
 
@@ -289,6 +306,7 @@ src/
 ├── rspack.ts                        # Rspack adapter
 ├── esbuild.ts                       # esbuild adapter
 ├── farm.ts                          # Farm adapter
+├── bun.ts                           # Bun adapter
 └── plugin/
     ├── index.ts                     # Plugin factory (unpluginFactory, unplugin)
     ├── types.ts                     # Options interface

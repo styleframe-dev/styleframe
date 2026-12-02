@@ -7,19 +7,19 @@ description: Institutional knowledge for Styleframe's tooling and seams — plug
 
 Styleframe's promise is "works with your stack." This skill maps every seam where that promise is kept — and where it has historically broken.
 
-This seat also owns the root workspace config (`package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`): dependency and orchestration changes route here. Other seats' PRs may update the lockfile as a side effect of their own dependency changes; structural root-config changes are yours.
+This guide also covers the root workspace config (`package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`): dependency and orchestration changes. Other PRs may update the lockfile as a side effect of their own dependency changes.
 
 ## Plugin (`tooling/plugin`) — the unplugin core
 
-- One unplugin factory (`src/plugin.ts`), virtual-module resolution in `src/virtual-modules.ts`, per-bundler adapters: **vite, webpack, rollup, esbuild, nuxt, astro, rspack, farm, bun** — adapters are default exports, consumed as `styleframe/plugin/<bundler>`.
+- One unplugin factory, with virtual-module resolution, in `src/plugin/index.ts`, and per-bundler adapters: **vite, webpack, rollup, esbuild, nuxt, astro, rspack, farm, bun** — adapters are default exports, consumed as `styleframe/plugin/<bundler>`.
 - Two virtual modules with **context-dependent faces**: `virtual:styleframe` resolves to the global-instance factory when imported from `*.styleframe.ts` extension files, but to compiled recipe functions/selector constants when imported from app code. `virtual:styleframe.css` is the compiled stylesheet. Bugs that "make no sense" here are usually a face served to the wrong importer.
 - **HMR** uses importree-based cache invalidation (importree v2): edits to any `*.styleframe.ts` must invalidate the virtual modules while preserving component state where possible. Test HMR changes against a live dev server — production builds cannot catch HMR regressions.
 - **Recipe-level tree-shaking** exists (unused recipes drop from output); when touching codegen or the plugin, verify both that used recipes survive and unused ones disappear.
 - A fix for one bundler is a question about eight others: state in the PR which adapters are affected and how you know the others are not.
 
-## CLI (`tooling/cli`) — commander-based
+## CLI (`tooling/cli`) — citty-based
 
-- Commands: `init` (scaffold config, tsconfig includes, detect + wire Vite/Nuxt, install deps), `build`, `dtcg export` / `dtcg import`, `figma` (generate Styleframe code from Figma export).
+- Commands: `init` (scaffold config, tsconfig includes, detect + wire Vite/Nuxt, install deps), `build`, `check` (find problems without writing files), `inspect` (list what a config registers), `dtcg export` / `dtcg import`, `figma export` / `figma import` (Figma-flavoured per-mode token files).
 - Error messages are UI: every failure path says what went wrong **and** what to do next. A stack trace reaching the user is a bug.
 - The CLI is the top-of-funnel (`pnpx styleframe init` is the first thing every new user runs) — treat init-flow regressions as P0.
 
@@ -36,11 +36,11 @@ This seat also owns the root workspace config (`package.json`, `pnpm-workspace.y
 
 ## Release train
 
-- Changesets: `pnpm ci:changeset` (author), CI runs `ci:version` (version PR: `changeset version` + lockfile refresh) and `ci:publish` (`build:nodocs` then publish). Publishable: `engine/*`, `theme`, `tooling/*`. Private: apps, testing, config.
+- Changesets: `pnpm ci:changeset` (author), CI runs `ci:version` (version PR: `changeset version` + lockfile refresh) and `ci:publish` (`build:nodocs` then publish). Publishable: `engine/*`, `theme`, `tooling/*`, `config/*`. Private: apps, testing.
 - Every behavior change in a publishable package carries a changeset in the same PR — nudge authors in review when missing.
-- Release notes get @mise approval before publish; anything commercial (license, Pro) also goes to Alex.
+- Only the maintainer publishes, and anything commercial (license, Pro) is the maintainer's call.
 
 ## CI and deploy
 
-- CI: build/test/typecheck/lint on PRs; actionlint gates workflow edits (lint-staged pre-commit + `pnpm lint:actions`); codecov patch coverage gates all packages.
-- Deploys: `apps/docs` to Vercel as a static site — `apps/docs/vercel.json` runs the turbo docs build with `NITRO_PRESET=vercel_static`, which writes the Build Output to `apps/docs/.vercel/output` with no serverless function (turbo caches it); `NUXT_PUBLIC_*` are build-time env on the Vercel project. `apps/storybook` (Dokploy) — static build behind nginx, full install + turbo build of workspace deps. `apps/playground` and `apps/storybook` also carry nixpacks configs. Deploy config changes are `build(deploy):` commits.
+- CI: build/test/typecheck/lint on PRs; actionlint gates workflow edits (lint-staged pre-commit + `pnpm lint:actions`); CI uploads unit-test coverage to Codecov, which doesn't fail the job.
+- Deploys: Cloudflare Workers Builds builds the docs (`styleframe`), the playground (`styleframe-playground`) and Storybook (`styleframe-storybook`) for every PR, each as a check of its own, from each app's `wrangler.jsonc`. Deploy config changes are `build` commits scoped to the app, like `build(docs):`.

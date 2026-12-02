@@ -5,8 +5,7 @@
 ## Build Plugin (`tooling/plugin/`)
 
 - Entry: `tooling/plugin/src/index.ts`
-- Virtual module resolution: `tooling/plugin/src/virtual-modules.ts`
-- Plugin factory: `tooling/plugin/src/plugin.ts`
+- Plugin factory and virtual module resolution: `tooling/plugin/src/plugin/index.ts`
 - Bundler adapters: `tooling/plugin/src/vite.ts`, `tooling/plugin/src/webpack.ts`, etc.
 - Use unplugin for cross-bundler compatibility
 - Virtual modules: `virtual:styleframe` and `virtual:styleframe.css`
@@ -16,8 +15,8 @@
 
 ## CLI (`tooling/cli/`)
 
-- Use commander for CLI interface
-- Commands: `init`, `build`, `dtcg export`, `dtcg import`
+- Use citty for CLI interface
+- Commands: `init`, `build`, `check`, `inspect`, `dtcg export`, `dtcg import`, `figma export`, `figma import`
 - Always provide helpful error messages with recovery suggestions
 - See `tooling/cli/AGENTS.md` for CLI architecture
 

@@ -1,121 +1,78 @@
-# Guidelines
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
-
 # Styleframe
 
 Styleframe is a type-safe, composable CSS-in-TypeScript framework for building design systems. It compiles design tokens, utility classes, component recipes, and themes into CSS, TypeScript runtime code, and type declarations.
 
 Read the [UXFront vision](https://raw.githubusercontent.com/uxfront-com/.github/main/VISION.md) before you plan, build or write docs here. It says how Styleframe, Open Components, Unframework and Inkline fit together, and why anything that names a component, like a component recipe, belongs to Inkline rather than Styleframe.
 
-## Architecture Overview
+This file is the entry point for any agent or new contributor. Read it first, then the `AGENTS.md` nearest the code you're changing, which holds what's only about that package.
 
+## Layout
+
+The workspace globs are `config/**`, `apps/**`, `engine/**`, `theme`, `testing/**` and `tooling/**` ([`pnpm-workspace.yaml`](./pnpm-workspace.yaml)). Every published package but the two configs ships only `dist/`, so its build writes there. The configs ship their source files and have no build.
+
+| Path | Package | What it is | Published | Build writes to |
+| --- | --- | --- | --- | --- |
+| `engine/core` | `@styleframe/core` | The token AST and its factories | Yes | `dist/` |
+| `engine/transpiler` | `@styleframe/transpiler` | Turns the AST into CSS, TypeScript and `.d.ts` | Yes | `dist/` |
+| `engine/loader` | `@styleframe/loader` | Config and module loading, and the build | Yes | `dist/` |
+| `engine/runtime` | `@styleframe/runtime` | The browser runtime that turns recipe options into class names | Yes | `dist/` |
+| `engine/scanner` | `@styleframe/scanner` | Finds utility classes in content files | Yes | `dist/` |
+| `engine/styleframe` | `styleframe` | The barrel: re-exports the engine and the plugin adapters, and ships the `styleframe` binary | Yes | `dist/` |
+| `theme` | `@styleframe/theme` | Token composables, modifiers, utilities and presets | Yes | `dist/` |
+| `tooling/cli` | `@styleframe/cli` | The CLI: `init`, `build`, `check`, `inspect`, `dtcg` and `figma` | Yes | `dist/` |
+| `tooling/plugin` | `@styleframe/plugin` | The unplugin build integration, one adapter per bundler | Yes | `dist/` |
+| `tooling/figma` | `@styleframe/figma` | Figma variable sync through DTCG | Yes | `dist/` |
+| `tooling/dtcg` | `@styleframe/dtcg` | W3C DTCG parsing, classification and output | Yes | `dist/` |
+| `config/typescript`, `config/vite` | `@styleframe/config-typescript`, `@styleframe/config-vite` | Shared build configs | Yes | Nothing |
+| `apps/docs` | `@styleframe/docs` | The docs site, styleframe.dev (Docus on the UXFront layers) | No | `apps/docs/.output/public` |
+| `apps/app` | `@styleframe/app` | The customer dashboard (Nuxt and Supabase) | No | `apps/app/.output` |
+| `apps/shared` | `@styleframe/app-shared` | A shared Nuxt layer | No | Nothing |
+| `apps/playground` | `@styleframe/playground` | The in-browser Styleframe editor | No | `apps/playground/dist` |
+| `apps/storybook` | `@styleframe/storybook` | Storybook 10 with Vue 3 | No | `apps/storybook/storybook-static` |
+| `tooling/plugin/playground` | `@styleframe/plugin-playground` | A playground for the plugin | No | Nothing |
+| `testing/integration` | `@styleframe/testing-integration` | The Playwright suite: packs the packages into a fresh Vite app and checks the styles in three browsers | No | Nothing |
+| `testing/benchmark` | `@styleframe/testing-benchmark` | Utility output measured against Tailwind | No | Nothing |
+
+Outside the workspace: `.changeset/` holds the pending changesets, `.github/` the workflows and templates, and `.claude/` the area rules, the API references and the contributor guides listed in [Where to look next](#where-to-look-next).
+
+## Commands
+
+Run every command from the repository's root. Node 22 or later is required (`engines`, and `.node-version` pins 24), and pnpm switches to the version in `packageManager`. Turbo runs `build`, `test` and `typecheck` in every package, and oxlint and oxfmt run from the root.
+
+```bash
+pnpm install --frozen-lockfile   # also sets up the pre-commit hook
+NODE_ENV=production pnpm build && pnpm --filter @styleframe/docs test:build && pnpm --filter @styleframe/docs check:seo && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test   # the gate
 ```
-styleframe.config.ts        → Global Styleframe instance (single source of truth)
-*.styleframe.ts files       → Extend the global instance (tokens, recipes, utilities)
-@styleframe/plugin          → Build tool integration (Vite, Webpack, Nuxt, Astro, etc.)
-@styleframe/transpiler      → Compiles AST to CSS + TypeScript + .d.ts
-@styleframe/runtime         → Lightweight browser runtime for recipe class generation (~1.4KB)
-virtual:styleframe          → Auto-generated TypeScript with recipe functions and selectors
-virtual:styleframe.css      → Auto-generated CSS with all styles
+
+The gate is every job [`ci.yml`](./.github/workflows/ci.yml) runs on a pull request that your machine can run, in CI's order. It builds first, because typecheck and tests resolve the packages through their `dist/`. A few things stay with CI:
+
+- **Integration Tests** runs `pnpm test:integration` on a pull request only when `engine/` or `tooling/` changed. Its exit code is no evidence today: the suite exits 0 even when its fixture app fails to build or Playwright times out, so read its log ([`testing/integration/AGENTS.md`](./testing/integration/AGENTS.md)).
+- **Unit Tests** uploads coverage to Codecov, which doesn't fail the job.
+- **Cloudflare Workers Builds** builds the docs (`styleframe`), the playground and Storybook for every pull request, each as a check of its own.
+- **Lighthouse** ([`lighthouse.yml`](./.github/workflows/lighthouse.yml)) audits the docs each night, and on pull requests only when that workflow changes.
+- CI runs on pull requests to `main` and pushes to `main`, so a pull request to any other branch gets no CI, and the gate is the only check it has.
+
+While you work, run the part you need:
+
+```bash
+pnpm build:nodocs                                               # engine, theme and tooling: enough before typecheck or tests
+pnpm --filter @styleframe/theme test                            # one package's tests
+pnpm --filter @styleframe/theme exec vitest run src/utilities   # a few files, or one after a hand mutation
+pnpm exec oxlint <files> && pnpm exec oxfmt --check <files>     # the files you touched
+pnpm format                                                     # rewrites the formatting in place
+pnpm build --force                                              # a cold build, when Turbo's cache would replay one
+pnpm lint:actions                                               # actionlint, after a workflow change
 ```
 
-### Single-Instance Model
+These never exit, so start them only in a terminal of their own: `pnpm dev`, `pnpm dev:docs`, `pnpm dev:playground` and `pnpm storybook`.
 
-All `*.styleframe.ts` extension files share one `Styleframe` instance from `styleframe.config.ts`. Extension files import the instance from `virtual:styleframe`, add tokens/recipes/utilities, and export it as default. Application code imports compiled recipe functions and selectors from `virtual:styleframe`.
+What catches people out:
 
----
+- **The pre-commit hook** (husky and lint-staged) runs `oxfmt --write` and `oxlint --fix` on staged files and `actionlint` on staged workflows, so read the diff after each commit. `actionlint` isn't an npm dependency: install it once (`brew install actionlint` on macOS, or see [its install guide](https://github.com/rhysd/actionlint/blob/main/docs/install.md)), or a commit that touches a workflow fails. CI doesn't run it.
+- **Markdown isn't formatted.** `oxfmt.config.mts` leaves out `**/*.md`, since the docs are MDC, which oxfmt would rewrite.
+- **A type check that passes may have checked nothing** in Storybook and the playground ([`apps/storybook/AGENTS.md`](./apps/storybook/AGENTS.md)).
 
-## Monorepo Package Map
-
-**Engine packages** (`engine/`):
-- `core/` — @styleframe/core — Token AST, factory methods (variable, ref, selector, utility, modifier, recipe, theme, css, keyframes, media, atRule, merge)
-- `loader/` — @styleframe/loader — Runtime config loading, module loading, HMR, build
-- `runtime/` — @styleframe/runtime — Browser-side recipe class name generation
-- `scanner/` — @styleframe/scanner — Content scanning for utility class extraction
-- `styleframe/` — styleframe — Barrel package re-exporting all engine APIs
-- `transpiler/` — @styleframe/transpiler — AST-to-CSS/TS/DTS code generation
-
-**Theme** (`theme/`):
-- @styleframe/theme — Design token composables, modifiers, utilities, presets (the component recipes moved to `@inkline/theme` in 4.0.0)
-
-**Tooling** (`tooling/`):
-- `cli/` — @styleframe/cli — CLI for init, build, and Figma sync
-- `figma/` — @styleframe/figma — Bidirectional Figma variable sync via DTCG format
-- `plugin/` — @styleframe/plugin — Unplugin build integration (Vite, Webpack, Nuxt, Astro, Rollup, Rspack, esbuild, Farm)
-
-**Config** (`config/`):
-- @styleframe/config-typescript, @styleframe/config-vite — Shared build configs
-
-**Applications** (`apps/`):
-- `docs/` — Documentation site (Docus on the UXFront layers, Nuxt Content + Markdown)
-- `app/` — Customer dashboard (Nuxt 3 + Supabase)
-- `shared/` — Shared Nuxt layer for doc apps
-- `storybook/` — Storybook 10 + Vue 3 design system showcase
-
-**Testing** (`testing/`):
-- `integration/` — Playwright end-to-end tests across Chromium, Firefox, WebKit
-
-**Import rule:** Import from `'styleframe'` (the barrel package), not `@styleframe/*` sub-packages. Use `'styleframe/plugin/vite'` for plugins, `'styleframe/loader'` for loader, `'styleframe/transpiler'` for transpiler.
-
----
-
-## CRITICAL RULES
+## Rules
 
 ### Instance Creation
 
@@ -156,382 +113,7 @@ export default s;
 - `*.styleframe.ts` — Extension files that extend the global instance. Import from `virtual:styleframe`.
 - `.styleframe/` — Auto-generated type declarations directory. Add to `.gitignore`.
 
----
-
-## API QUICK REFERENCE
-
-### variable(name, value, options?)
-
-Creates a CSS custom property. Dot notation in `name` becomes `--` in CSS.
-
-```ts
-const colorPrimary = variable('color.primary', '#006cff');
-const spacing = variable('spacing', '1rem', { default: true }); // For composables
-const colorAccent = variable('color.accent', ref(colorPrimary)); // Reference another variable
-```
-
-### ref(variable, fallback?)
-
-Creates a `var(--name)` reference. Accepts a Variable token or dot-notation string.
-
-```ts
-backgroundColor: ref(colorPrimary)
-color: ref('color.text', '#000') // String ref with fallback
-color: "@color.primary"          // @-prefixed string ref (shorthand)
-```
-
-### selector(query, declarations | callback)
-
-Creates a CSS selector rule. Supports nested selectors (`&:hover`), nested `@media`, and callback form.
-
-```ts
-selector('.button', {
-    padding: ref(spacing),
-    '&:hover': { opacity: 0.9 },
-    '@media (min-width: 768px)': { padding: '2rem' },
-});
-
-// Callback form for complex nesting
-selector('.container', ({ selector, media }) => {
-    selector('.inner', { padding: '1rem' });
-    return { display: 'flex' };
-});
-```
-
-### utility(name, factory, options?) → createUtility(values, modifiers?)
-
-Creates a utility class generator. Returns a **creator function** that MUST be called.
-
-```ts
-const createPadding = utility('padding', ({ value }) => ({ padding: value }));
-
-// Object syntax (explicit keys)
-createPadding({ sm: ref(spacingSm), md: ref(spacingMd) });
-
-// Array syntax (auto-generated keys)
-createPadding([ref(spacingSm), '@spacing.md', '1rem']);
-
-// With modifiers
-createPadding({ sm: ref(spacingSm) }, [hover, focus]);
-```
-
-> **Critical:** Always invoke the creator function. Defining a utility without calling it produces no CSS.
-
-### modifier(name, factory)
-
-Creates a reusable modifier that wraps utility declarations.
-
-```ts
-const hover = modifier('hover', ({ declarations }) => ({
-    '&:hover': declarations,
-}));
-
-// Multi-key modifier (for breakpoints)
-const responsive = modifier(['sm', 'md', 'lg'], ({ key, declarations }) => ({
-    [`@media (min-width: ${breakpoints[key]}px)`]: declarations,
-}));
-```
-
-### recipe({ name, base, variants, defaultVariants?, compoundVariants? })
-
-Creates a component variant system. At runtime, `recipe({ color: 'primary' })` returns a class string.
-
-```ts
-recipe({
-    name: 'button',
-    base: { borderWidth: ref(borderWidthThin), borderStyle: 'solid' },
-    variants: {
-        color: {
-            primary: { background: ref(colorPrimary), color: ref(colorWhite) },
-            secondary: { background: ref(colorSecondary) },
-        },
-        size: {
-            sm: { padding: ref(spacingSm) },
-            md: { padding: ref(spacingMd) },
-        },
-    },
-    defaultVariants: { color: 'primary', size: 'md' },
-    compoundVariants: [
-        {
-            match: { color: 'primary', disabled: false },
-            css: { hover: { background: '@color.primary-dark' } },
-        },
-    ],
-});
-```
-
-### theme(name, callback)
-
-Creates a theme variant scoped to `[data-theme="name"]`.
-
-```ts
-theme('dark', (ctx) => {
-    ctx.variable(colorBackground, '#18181b');
-    ctx.variable(colorText, '#ffffff');
-    ctx.selector('.card', { boxShadow: '0 4px 6px rgba(0,0,0,0.3)' });
-});
-```
-
-HTML: `<div data-theme="dark">Dark themed content</div>`
-
-### css template literal
-
-Interpolates token values into CSS strings for complex expressions.
-
-```ts
-padding: css`${ref(spacingSm)} ${ref(spacingMd)}`
-width: css`calc(100% - ${ref(sidebarWidth)})`
-background: css`linear-gradient(135deg, ${ref(colorPrimary)} 0%, ${ref(colorSecondary)} 100%)`
-```
-
-### keyframes(name, frames)
-
-Defines a CSS `@keyframes` animation. Returns an AtRule token with `.rule` for the animation name.
-
-```ts
-const fadeIn = keyframes('fade-in', {
-    '0%': { opacity: 0, transform: 'translateY(10px)' },
-    '100%': { opacity: 1, transform: 'translateY(0)' },
-});
-
-selector('.animated', {
-    animation: `${fadeIn.rule} 0.3s ease-out`,
-});
-```
-
-### media(query, callback | declarations)
-
-Creates `@media` rules. Also usable inline in selectors via object keys.
-
-```ts
-media('(min-width: 768px)', ({ selector }) => {
-    selector('.container', { maxWidth: '750px' });
-});
-```
-
-### atRule(rule, query, declarations/callback)
-
-Creates arbitrary CSS at-rules (`@supports`, `@font-face`, `@layer`, `@container`, `@property`).
-
-```ts
-atRule('supports', '(display: grid)', ({ selector }) => {
-    selector('.grid', { display: 'grid' });
-});
-```
-
-### merge(base, ...instances)
-
-Combines multiple Styleframe instances. Variables override; arrays (utilities, modifiers, recipes) concatenate; same-name themes merge.
-
-```ts
-import { merge } from 'styleframe';
-const s = merge(base, components, themes); // General → specific
-```
-
----
-
-## DESIGN TOKENS (@styleframe/theme)
-
-### Quick Start with Presets
-
-```ts
-import { styleframe } from 'styleframe';
-import { useDesignTokensPreset, useModifiersPreset, useUtilitiesPreset } from '@styleframe/theme';
-
-const s = styleframe();
-
-const { colorPrimary, spacingMd } = useDesignTokensPreset(s); // Flat — all tokens directly
-const modifiers = useModifiersPreset(s);   // All pseudo-state/element/media modifiers
-useUtilitiesPreset(s);                      // All utility classes
-
-export default s;
-```
-
-### Token Composables
-
-| Category | Composables |
-|----------|-------------|
-| **Colors** | `useColorDesignTokens`, `useColorLevelDesignTokens`, `useColorShadeDesignTokens`, `useColorTintDesignTokens` |
-| **Scales** | `useScaleDesignTokens`, `useScalePowersDesignTokens` |
-| **Spacing** | `useSpacingDesignTokens`, `useMultiplierDesignTokens` |
-| **Typography** | `useFontFamilyDesignTokens`, `useFontSizeDesignTokens`, `useFontWeightDesignTokens`, `useFontStyleDesignTokens`, `useLineHeightDesignTokens`, `useLetterSpacingDesignTokens` |
-| **Borders/Effects** | `useBorderWidthDesignTokens`, `useBorderRadiusDesignTokens`, `useBorderStyleDesignTokens`, `useBorderColorDesignTokens`, `useBoxShadowDesignTokens` |
-| **Breakpoints** | `useBreakpointDesignTokens` |
-| **Easing** | `useEasingDesignTokens` |
-| **Duration** | `useDurationDesignTokens` |
-| **Z-Index** | `useZIndexDesignTokens` |
-
-All composables take `s` (Styleframe instance) as first argument, accept optional custom values, and return typed token objects.
-
-```ts
-import { useColorDesignTokens, useSpacingDesignTokens, useMultiplierDesignTokens, useScaleDesignTokens, useScalePowersDesignTokens } from '@styleframe/theme';
-
-const { colorPrimary } = useColorDesignTokens(s, { primary: '#006cff' } as const);
-const { spacing } = useSpacingDesignTokens(s, { default: '1rem' } as const);
-const { scale } = useScaleDesignTokens(s, { default: '@minor-third' });
-const scalePowers = useScalePowersDesignTokens(s, scale);
-const { spacingSm, spacingMd } = useMultiplierDesignTokens(s, spacing, {
-    sm: scalePowers[-1],
-    md: scalePowers[0],
-});
-```
-
-### Modifier Categories
-
-| Composable | Examples |
-|------------|---------|
-| `usePseudoStateModifiers` | hover, focus, focusWithin, focusVisible, active, visited |
-| `usePseudoElementModifiers` | before, after, placeholder, selection, firstLetter |
-| `useFormStateModifiers` | disabled, enabled, checked, required, valid, invalid |
-| `useAriaStateModifiers` | ariaExpanded, ariaSelected, ariaDisabled, ariaPressed |
-| `useMediaPreferenceModifiers` | dark, motionSafe, motionReduce, contrastMore, print |
-| `useStructuralModifiers` | first, last, only, odd, even, empty |
-| `useDirectionalModifiers` | rtl, ltr |
-
-### Utility Categories (80+)
-
-Typography, Backgrounds, Borders, Effects, Filters, Flexbox & Grid, Layout, Sizing, Interactivity, Transforms, Transitions, Accessibility, SVG, Tables.
-
-### Recipes
-
-The theme ships no component recipes since 4.0.0: they're in `@inkline/theme`, with the same names and options. Write your own with `s.recipe()`, or with `createUseRecipe` for a composable that takes overrides:
-
-```ts
-import { createUseRecipe } from '@styleframe/theme';
-
-export const useExampleButtonRecipe = createUseRecipe('example-button', {
-    base: { paddingInline: '@0.75', borderRadius: '@border-radius.md' },
-    variants: {
-        color: {
-            primary: { background: '@color.primary', color: '@color.white' },
-        },
-    },
-    defaultVariants: { color: 'primary' },
-});
-
-useExampleButtonRecipe(s);
-```
-
-### Shorthand Utilities
-
-```ts
-import { useShorthandUtilitiesPreset } from '@styleframe/theme';
-useShorthandUtilitiesPreset(s); // Tailwind-style: m, p, w, text, etc.
-```
-
----
-
-## BUILD TOOL INTEGRATION
-
-### Plugin Setup
-
-Each bundler has a dedicated adapter. Plugins are default exports.
-
-```ts
-// vite.config.ts
-import styleframe from 'styleframe/plugin/vite';
-export default defineConfig({ plugins: [styleframe()] });
-
-// nuxt.config.ts
-export default defineNuxtConfig({ modules: ['styleframe/plugin/nuxt'] });
-
-// astro.config.mjs
-import styleframe from 'styleframe/plugin/astro';
-export default { integrations: [styleframe()] };
-```
-
-### Plugin Options
-
-```ts
-styleframe({
-    entry: './styleframe.config.ts',       // Config file path
-    include: ['**/*.styleframe.ts'],       // Extension file globs
-    loadOrder: 'alphabetical',             // or 'depth-first'
-    dts: { enabled: true, outDir: '.styleframe' },
-    scanner: {
-        content: ['./src/**/*.{html,jsx,tsx,vue}'],  // Enable utility class auto-detection
-    },
-});
-```
-
-### Virtual Modules
-
-| Import | Context | Returns |
-|--------|---------|---------|
-| `virtual:styleframe` | From `*.styleframe.ts` | Global instance factory for extending |
-| `virtual:styleframe` | From app code | Compiled recipe functions and selector constants |
-| `virtual:styleframe.css` | Any | All compiled CSS styles |
-
-### Extension File Pattern
-
-```ts
-// button.styleframe.ts
-import { styleframe } from 'virtual:styleframe';
-
-const s = styleframe();
-const { recipe, selector } = s;
-
-export const button = recipe({
-    name: 'button',
-    base: { paddingInline: '@0.75', borderRadius: '@border-radius.md' },
-    variants: {
-        color: { primary: { background: '@color.primary', color: '@color.white' } },
-    },
-});
-
-selector('.button-grid', {
-    display: 'flex',
-    gap: '@spacing.md',
-});
-
-export default s;
-```
-
-### Consuming in Application Code
-
-```ts
-import { button } from 'virtual:styleframe';
-import 'virtual:styleframe.css';
-
-const classes = button({ color: 'primary', size: 'md' });
-// => "button _border-width:thin _cursor:pointer _background:primary ..."
-```
-
----
-
-## COMPOSABLE NAMING CONVENTIONS
-
-| Type | Pattern | Example |
-|------|---------|---------|
-| Variables | `use<Context>Variables()` | `useColorVariables(s)` |
-| Selectors | `use<Context>Selectors()` | `useButtonSelectors(s)` |
-| Utilities | `use<Context>Utilities()` | `useSpacingUtilities(s)` |
-| Recipes | `use<Context>Recipe()` | `useExampleButtonRecipe(s)` |
-
-All composable variables MUST use `{ default: true }`:
-
-```ts
-export function useColorVariables(s: Styleframe) {
-    const { variable, ref } = s;
-    const colorPrimary = variable('color.primary', '#006cff', { default: true });
-    return { colorPrimary };
-}
-```
-
----
-
-## CLI
-
-```bash
-styleframe init [cwd]              # Scaffold project, install deps, configure build tool
-styleframe build [entry]           # Compile config to CSS/TS/DTS output
-styleframe dtcg export             # Export variables to spec-conformant DTCG JSON
-styleframe dtcg import -i in.json  # Generate Styleframe code from DTCG JSON
-```
-
----
-
-## COMMON ANTI-PATTERNS
+### Common anti-patterns
 
 1. **NEVER hardcode colors, spacing, or sizes** — Use variables and `ref()`
 2. **NEVER use `ref()` without destructuring it from the instance**
@@ -544,7 +126,111 @@ styleframe dtcg import -i in.json  # Generate Styleframe code from DTCG JSON
 9. **NEVER import from `virtual:styleframe` in non-`*.styleframe.ts` files** expecting the global instance — only extension files get the extension face
 10. **NEVER import from `@styleframe/*` sub-packages** — Import from `'styleframe'` barrel package
 
----
+**Import rule:** Import from `'styleframe'` (the barrel package), not `@styleframe/*` sub-packages. Use `'styleframe/plugin/vite'` for plugins, `'styleframe/loader'` for loader, `'styleframe/transpiler'` for transpiler.
+
+### Also
+
+- **Never change, remove or bypass the licence watermark** (`engine/transpiler/src/license.ts`). It's how the paid licence works, and `@styleframe/license` is a peer dependency of the engine packages.
+- **Apps style themselves with Styleframe**, since they're its first users. Tailwind and Nuxt UI usage in them is legacy and doesn't grow. The docs site has one exception, in [`.claude/rules/apps.md`](./.claude/rules/apps.md).
+- **No inline `style=""`** in Storybook, docs or app code: utility classes exist, with `_prop:[value]` for arbitrary values.
+- **Recipe CSS keys use modifier-registry names**, like `&:after`, never `&::after`.
+- **Formatting is tabs and double quotes**, with a print width of 100 (oxfmt, with `@uxfront/oxfmt-config`).
+- **Never hand-edit generated files**, since the command that writes them overwrites the edit, and never commit them:
+
+  | Generated | Written by |
+  | --- | --- |
+  | `dist/` in every published package | `pnpm build` or `pnpm build:nodocs` |
+  | `.styleframe/` | the plugin, when an app builds or runs |
+  | `apps/*/.output`, `apps/playground/dist`, `apps/storybook/storybook-static` | `pnpm build` |
+  | `testing/integration/.app/`, `testing/integration/tmp/` | the integration suite |
+  | `CHANGELOG.md` | the versions PR |
+
+## Things that change together
+
+Each of these changes in one PR, and two PRs that touch the same one collide:
+
+- **The `export *` barrels:** two changes that add exports to the same index file.
+- **A plugin adapter:** a new bundler goes in `tooling/plugin/src/` and `engine/styleframe/src/plugin/`, with an export in both `package.json` files, or `styleframe/plugin/<bundler>` doesn't resolve. `bun` is in the plugin only.
+- **Engine APIs and their callers:** an engine change updates the theme and tooling code that uses it, or lands before them.
+- **The numbered docs folders** under `apps/docs/content/docs/`, with their `.navigation.yml`.
+- **Dependencies:** the `pnpm-workspace.yaml` catalogs, `turbo.json` and `pnpm-lock.yaml`.
+- **The integration fixture:** `testing/integration/src/fixtures/`, its pages and `router.ts`.
+- **`.changeset/`:** one file per change, named after the branch.
+- **The guides:** a change that makes an `AGENTS.md`, a `.claude/` guide or `CONTRIBUTING.md` untrue fixes it in the same PR.
+
+## Releases
+
+A push to `main` runs [`changesets.yml`](./.github/workflows/changesets.yml), which calls the shared release workflow in `uxfront-com/.github`. While changesets are pending, it opens or updates the "chore: update versions" PR, from `changeset-release/main`. Merging that PR publishes to npm (`pnpm ci:publish`: `build:nodocs`, then `changeset publish`).
+
+- **Never rename `changesets.yml`.** npm trusted publishing names the file, so a renamed one fails the publish with a misleading E404.
+- **A behaviour change** in `engine/*` (the `styleframe` barrel included), `theme`, `tooling/*` or `config/*` carries a changeset in the same PR. Write `.changeset/<branch>.md` by hand, keyed by package name (`"styleframe"` for the barrel, `"@styleframe/<package>"` for the rest) with `patch` or `minor`, then one paragraph for the people who install it, naming the exported functions in backticks.
+- **The apps and the tests need none.** `.changeset/config.json` ignores `@styleframe/docs`, `app`, `app-shared`, `storybook`, `plugin-playground` and `testing-integration`.
+- **The published packages are at 1.x to 4.x, so semver is real.** A `major` is the maintainer's call, and so is every release: only they merge the versions PR.
+- **Inkline and Unframework consume** `styleframe`, `@styleframe/theme` and `@styleframe/runtime`, so a breaking change there reaches them.
+
+## Commits and pull requests
+
+- **Conventional Commits with a scope:** the package name without `@styleframe/`, like `theme`, `core`, `transpiler`, `loader`, `runtime`, `scanner`, `cli`, `plugin`, `figma`, `dtcg`, `docs`, `storybook`, `playground`, `app` or `app-shared`, or `deps`, `ci` and `deploy`. For example `feat(theme): add the fluid spacing tokens`.
+- **PRs merge by squash**, so the PR title becomes the commit.
+- **The PR body follows [the template](./.github/PULL_REQUEST_TEMPLATE.md):** Description, Related issue, Type of change, Checklist and Notes.
+- **`main` requires `CI Success`** and one code owner's approval, given after the last push.
+- **Change `pnpm-lock.yaml` only as far as your change needs.**
+
+## Where to look next
+
+Read the `AGENTS.md` nearest the code you're changing:
+
+| Guide | When to read it |
+| --- | --- |
+| [`engine/core/AGENTS.md`](./engine/core/AGENTS.md) | The token AST, the factories and their types |
+| [`engine/transpiler/AGENTS.md`](./engine/transpiler/AGENTS.md) | The CSS, TypeScript and `.d.ts` output |
+| [`engine/loader/AGENTS.md`](./engine/loader/AGENTS.md) | Config loading and the build |
+| [`engine/runtime/AGENTS.md`](./engine/runtime/AGENTS.md) | The recipe runtime, whose size is a feature |
+| [`engine/scanner/AGENTS.md`](./engine/scanner/AGENTS.md) | Utility-class scanning |
+| [`engine/styleframe/AGENTS.md`](./engine/styleframe/AGENTS.md) | The barrel and its subpaths |
+| [`theme/AGENTS.md`](./theme/AGENTS.md) | Token composables, modifiers, utilities and presets |
+| [`tooling/plugin/AGENTS.md`](./tooling/plugin/AGENTS.md) | The bundler adapters, the virtual modules and HMR |
+| [`tooling/cli/AGENTS.md`](./tooling/cli/AGENTS.md) | The CLI's commands |
+| [`tooling/figma/AGENTS.md`](./tooling/figma/AGENTS.md) and [`tooling/dtcg/AGENTS.md`](./tooling/dtcg/AGENTS.md) | Figma sync and the DTCG format |
+| [`config/AGENTS.md`](./config/AGENTS.md) | The shared TypeScript and Vite configs |
+| [`apps/docs/AGENTS.md`](./apps/docs/AGENTS.md) | The docs site: how it's built, its checks and its writing |
+| [`apps/storybook/AGENTS.md`](./apps/storybook/AGENTS.md) | Stories and the Storybook build |
+| [`apps/playground/AGENTS.md`](./apps/playground/AGENTS.md) | The in-browser editor |
+| [`apps/app/AGENTS.md`](./apps/app/AGENTS.md) and [`apps/shared/AGENTS.md`](./apps/shared/AGENTS.md) | The customer dashboard and the shared Nuxt layer |
+| [`testing/integration/AGENTS.md`](./testing/integration/AGENTS.md) | The integration suite, and CSS from a scratch config |
+
+Then the guide for the area or topic:
+
+| Guide | When to read it |
+| --- | --- |
+| [`.claude/rules/engine.md`](./.claude/rules/engine.md), [`.claude/rules/theme.md`](./.claude/rules/theme.md), [`.claude/rules/tooling.md`](./.claude/rules/tooling.md), [`.claude/rules/apps.md`](./.claude/rules/apps.md) | The rules for `engine/`, `theme/`, `tooling/` and `apps/` |
+| [`.claude/styleframe-api.md`](./.claude/styleframe-api.md) | Every instance method, with its parameters and examples |
+| [`.claude/styleframe-tokens.md`](./.claude/styleframe-tokens.md) | The token composables, presets, modifiers and utility categories |
+| [`.claude/styleframe-patterns.md`](./.claude/styleframe-patterns.md) | Composable, responsive, theme and merge patterns |
+| [`.claude/styleframe-recipes.md`](./.claude/styleframe-recipes.md) | Writing recipes: variants, defaults and compound variants |
+| [`.claude/skills/engine-craft/SKILL.md`](./.claude/skills/engine-craft/SKILL.md) | Before any `engine/` change: invariants, a new token type, packaging traps |
+| [`.claude/skills/integration-craft/SKILL.md`](./.claude/skills/integration-craft/SKILL.md) | Before a `tooling/`, `config/`, `.github/` or release change |
+| [`.claude/skills/dogfood-and-report/SKILL.md`](./.claude/skills/dogfood-and-report/SKILL.md) | Before an `apps/app`, `apps/playground` or `apps/shared` change |
+| [`.claude/skills/styleframe-verification/SKILL.md`](./.claude/skills/styleframe-verification/SKILL.md) | Before you verify a change |
+| [`.claude/skills/adversarial-review/SKILL.md`](./.claude/skills/adversarial-review/SKILL.md) | Before you review a change |
+| [`.claude/skills/rfc-method/SKILL.md`](./.claude/skills/rfc-method/SKILL.md) | Before research, an RFC or a competitive analysis |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | The contribution flow, and the code guidelines: how to approach a change before you write it |
+
+## Architecture
+
+```
+styleframe.config.ts        → Global Styleframe instance (single source of truth)
+*.styleframe.ts files       → Extend the global instance (tokens, recipes, utilities)
+@styleframe/plugin          → Build tool integration (Vite, Webpack, Nuxt, Astro, etc.)
+@styleframe/transpiler      → Compiles AST to CSS + TypeScript + .d.ts
+@styleframe/runtime         → Lightweight browser runtime for recipe class generation (~1.4KB)
+virtual:styleframe          → Auto-generated TypeScript with recipe functions and selectors
+virtual:styleframe.css      → Auto-generated CSS with all styles
+```
+
+### Single-Instance Model
+
+All `*.styleframe.ts` extension files share one `Styleframe` instance from `styleframe.config.ts`. Extension files import the instance from `virtual:styleframe`, add tokens/recipes/utilities, and export it as default. Application code imports compiled recipe functions and selectors from `virtual:styleframe`.
 
 ## Code Intelligence
 
@@ -557,46 +243,3 @@ Prefer LSP over Grep/Glob/Read for code navigation:
 - `incomingCalls` / `outgoingCalls` for call hierarchy
 
 Before renaming or changing a function signature, use `findReferences` to find all call sites first. Use Grep/Glob only for text/pattern searches where LSP does not help. After writing or editing code, check LSP diagnostics before moving on.
-
----
-
-## Local Tooling
-
-**GitHub Actions linting:** Editing files under `.github/workflows/` runs [actionlint](https://github.com/rhysd/actionlint) via lint-staged on pre-commit. Install it once locally so the hook can run:
-
-- macOS: `brew install actionlint`
-- Other platforms: see https://github.com/rhysd/actionlint/blob/main/docs/install.md
-
-Run `pnpm lint:actions` to lint all workflows manually.
-
----
-
-## Package-Specific Guides
-
-Each package has its own AGENTS.md with detailed API reference, types, and conventions:
-
-| Package | AGENTS.md Path |
-|---------|---------------|
-| Core engine | `engine/core/AGENTS.md` |
-| Barrel package | `engine/styleframe/AGENTS.md` |
-| Loader | `engine/loader/AGENTS.md` |
-| Transpiler | `engine/transpiler/AGENTS.md` |
-| Runtime | `engine/runtime/AGENTS.md` |
-| Scanner | `engine/scanner/AGENTS.md` |
-| Theme | `theme/AGENTS.md` |
-| Build plugin | `tooling/plugin/AGENTS.md` |
-| CLI | `tooling/cli/AGENTS.md` |
-| Figma | `tooling/figma/AGENTS.md` |
-| Integration tests | `testing/integration/AGENTS.md` |
-| Storybook | `apps/storybook/AGENTS.md` |
-| Documentation site | `apps/docs/AGENTS.md` |
-| Customer app | `apps/app/AGENTS.md` |
-| Shared Nuxt layer | `apps/shared/AGENTS.md` |
-| Build config | `config/AGENTS.md` |
-
-## Reference Files
-
-- `.claude/styleframe-api.md` — Complete API reference
-- `.claude/styleframe-patterns.md` — Common patterns and examples
-- `.claude/styleframe-recipes.md` — Recipe system guide
-- `.claude/styleframe-tokens.md` — Design token composables

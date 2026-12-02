@@ -1,11 +1,10 @@
 # @styleframe/cli
 
-Command-line interface for initializing, building, and syncing Styleframe projects. Provides four commands: `init` for project scaffolding, `build` for compiling Styleframe configurations, `dtcg` for exporting Styleframe variables to spec-conformant DTCG JSON, and `figma` for generating Styleframe code from a Figma-flavoured token export.
+Command-line interface for initializing, building, and syncing Styleframe projects. Provides six commands: `init` for project scaffolding, `build` for compiling Styleframe configurations, `check` for finding problems in a configuration without writing files, `inspect` for listing what a configuration registers, `dtcg` for exporting Styleframe variables to and importing them from spec-conformant DTCG JSON, and `figma` for exporting and importing Figma-flavoured per-mode token files.
 
 ## Package Info
 
 - **Name:** `@styleframe/cli`
-- **Version:** 3.0.0
 - **Binary:** `styleframe` (shebang: `#!/usr/bin/env node`)
 - **CLI framework:** `citty` for command parsing, `consola` for styled output
 - **Dependencies:** `citty`, `consola`, `magicast` (AST-based config file manipulation), `@styleframe/figma`
@@ -18,24 +17,28 @@ Command-line interface for initializing, building, and syncing Styleframe projec
 ```
 src/
 ├── index.ts              # Main CLI entry, command registration, run()
-├── package.ts            # Generated version/description (from prebuild)
 ├── constants.ts          # Documentation URLs
 ├── utils.ts              # fileExists(), parseJsonc()
+├── typecheck.ts          # Type-checks an entry with the project's TypeScript, for `check --typecheck`
 ├── vite-env.d.ts         # Vite type declarations
 └── commands/
     ├── init.ts           # Project initialization
     ├── build.ts          # Build orchestration
+    ├── check.ts          # Finds problems without writing files
+    ├── inspect.ts        # Lists what a configuration registers
     ├── init/
     │   ├── vite.ts       # Vite config file updates
     │   └── nuxt.ts       # Nuxt config file updates
     ├── dtcg/
     │   ├── index.ts      # DTCG parent command
     │   ├── export.ts     # Styleframe → DTCG export
+    │   ├── import.ts     # DTCG → Styleframe code generator
     │   ├── build-dtcg.ts # AST → DTCG document builder
     │   └── evaluate.ts   # TokenValue → primitive reducer
     └── figma/
         ├── index.ts      # Figma parent command
-        └── import.ts     # DTCG → Styleframe code generator
+        ├── export.ts     # Styleframe → per-mode Figma files
+        └── import.ts     # Per-mode Figma files → Styleframe code
 ```
 
 ---
@@ -84,6 +87,19 @@ Builds Styleframe configuration into output artifacts.
 - Transpiles and builds Styleframe definitions
 - Outputs artifacts to the specified directory
 - Displays success/error messages via consola
+
+---
+
+### `styleframe check [entry]` and `styleframe inspect [entry]`
+
+`check` reports the problems in a configuration without writing any files, and with `--typecheck` it also type-checks the entry with the project's TypeScript. `inspect` lists the variables, themes, utilities, modifiers and recipes a configuration registers, or one of those sections. Both print one JSON document on stdout with `--json`.
+
+These inputs broke `check` before, so try them when you change it. Each must report a problem, or type-check, without writing files:
+
+- A config file that doesn't exist.
+- A path with a trailing slash or `../`.
+- A project whose `tsconfig.json` sets `types`, `incremental` or `composite`.
+- A read-only `node_modules`.
 
 ---
 
@@ -153,7 +169,7 @@ All commands use citty's `defineCommand()` pattern with typed argument definitio
 - **Tool:** Vite with `vite-plugin-node`
 - **Exports:** ESM (`.js`) and CommonJS (`.cjs`)
 - **Types:** Generated with `vite-plugin-dts`
-- **Prebuild:** `scripts/prebuild.ts` generates `src/package.ts` from `package.json`
+- **Version:** `vite.config.ts` defines `__CLI_VERSION__` from `package.json` at build time
 - **Dev:** `pnpm run dev` (watch mode)
 
 ---

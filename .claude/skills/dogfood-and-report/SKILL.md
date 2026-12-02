@@ -1,11 +1,11 @@
 ---
 name: dogfood-and-report
-description: Famille's product manual — architecture of apps/app (Supabase auth + license portal), apps/playground, and apps/shared; the friction-report template; the dogfood migration epic; and how to consume Styleframe from application code. Consult before every apps/app, apps/playground, or apps/shared task.
+description: The apps manual — architecture of apps/app (Supabase auth + license portal), apps/playground, and apps/shared; the friction-report template; the dogfood migration epic; and how to consume Styleframe from application code. Consult before every apps/app, apps/playground, or apps/shared task.
 ---
 
 # Dogfood and report
 
-The products prove the system. This seat ships product features *and* converts every rough edge into a filed, routable friction report — the team's highest-value feedback channel.
+The products prove the system. Work on the apps ships product features *and* converts every rough edge into a filed, routable friction report — the team's highest-value feedback channel.
 
 ## The estate
 
@@ -15,7 +15,7 @@ The products prove the system. This seat ships product features *and* converts e
 - **Known debt:** it is styled with Nuxt UI + Tailwind 4, violating the repo rule that all apps use Styleframe. The migration to Styleframe is a standing epic — dogfood chip by chip (auth pages first), one PR per page/flow, filing friction reports as you go. That friction is the epic's real product.
 - Commercial software rules: auth and license flows fail **closed**; test unhappy paths (wrong key, expired session, revoked OAuth, double activation) and say which you tested.
 
-**`apps/playground`** — in-browser Styleframe editor (Vite + Vue + CodeMirror): `src/editor`, `src/pipeline` (runs the transpile), `src/samples` (multi-file TSX design-system blocks), `src/recipes`, `src/state`, `src/components`. It is marketing and documentation at once: keep it fast, keep samples real (design-system blocks, not toys). Remember: playground code is inside the codecov patch gate — ship tests with logic.
+**`apps/playground`** — in-browser Styleframe editor (Vite + Vue + CodeMirror): `src/editor`, `src/pipeline` (runs the transpile), `src/samples` (multi-file TSX design-system blocks), `src/recipes`, `src/state`, `src/components`. It is marketing and documentation at once: keep it fast, keep samples real (design-system blocks, not toys). Ship tests with logic.
 
 **`apps/shared`** — Nuxt layer consumed by docs and app: i18n plugin, PostHog analytics, config/routing modules, shared components (e.g. `MorphingGradientBackground.vue`), git/meta utils. Changes here fan out to two apps — check both before claiming done.
 
@@ -49,8 +49,8 @@ File the moment Styleframe cannot express what you need, makes it awkward, or su
 **What happened:** error/wrong output/missing capability (paste evidence)
 **Severity:** blocker / papercut / polish
 **Workaround used:** none | <description> (workarounds require a filed report first)
-**Suggested owner:** Mère (theme ergonomics) / Roux (engine) / Tournant (plugin,
-  virtual modules, HMR) / Larousse (docs made me expect the wrong thing)
+**Suggested area:** theme ergonomics / engine / plugin, virtual modules, HMR /
+  docs (they made me expect the wrong thing)
 ```
 
-@-mention @mise on every report for routing — and make that the *only* @ in the report. A suggested owner stays a plain name: an @handle would wake that seat immediately, before triage has routed anything. Judge severity from the customer's chair: "a customer pasting an expired license key sees a raw 500" is a blocker even when the code path is rare. Measure yourself by reports filed as much as by pages shipped — a workaround without a report is the one real failure mode of this seat.
+File it as a GitHub issue. Judge severity from the customer's chair: "a customer pasting an expired license key sees a raw 500" is a blocker even when the code path is rare. Measure yourself by reports filed as much as by pages shipped — a workaround without a report is the one real failure mode of this work.

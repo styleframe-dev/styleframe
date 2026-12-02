@@ -256,6 +256,22 @@ expect(hasKeyframes).toBe(true);
 
 ---
 
+## What catches people out
+
+- **A green run isn't evidence yet.** `src/commands.ts` checks the exit code of the package build only. It ignores the Vite build's and Playwright's, so `pnpm test:integration` exits 0 even when the fixture app fails to build or Playwright times out, and CI's `Integration Tests` job passes with it. Read the log for the Vite build's errors and Playwright's results instead.
+- **Set `CI=1` before `test:e2e`.** Without it, Playwright reuses whatever already listens on port 4173 (`reuseExistingServer` in `playwright.config.ts`).
+- **Register the presets before any recipe.** Call `useModifiersPreset` and `useUtilitiesPreset` before the first recipe, or the build fails with `[styleframe] Utility "display" not found in registry`.
+
+## CSS from a scratch config
+
+To see the CSS a config produces, without the whole suite, put a `styleframe.config.ts` in `tmp/qa/` here. Git ignores `tmp`, and `styleframe` and `@styleframe/theme` resolve from there. After `pnpm build:nodocs`, build it with the barrel's CLI and read `out/index.css` and `out/index.ts`:
+
+```bash
+(cd testing/integration/tmp/qa && node ../../../../engine/styleframe/dist/cli.js build styleframe.config.ts -o out)
+```
+
+Delete `tmp/qa/` when you're done.
+
 ## Best Practices
 
 1. **Test computed styles, not class names** — class names are implementation details; computed styles verify actual rendering.

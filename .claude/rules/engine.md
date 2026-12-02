@@ -12,7 +12,7 @@
 ## Testing
 
 - Every exported function needs a unit test in the same package
-- Use Vitest for unit tests: `test/` directory
+- Use Vitest for unit tests: a `<file>.test.ts` beside the code in `src/`
 - Test fixtures should be minimal and focused
 
 ## Code Style
@@ -23,8 +23,8 @@
 
 ## Package-Specific Guides
 
-- **core** (`engine/core/src/`): Token AST definitions in `engine/core/src/types.ts`, factory methods in `engine/core/src/factory.ts`. Entry: `engine/core/src/index.ts`. Tests: `engine/core/test/`. See `engine/core/AGENTS.md`
-- **loader** (`engine/loader/src/`): Config loading in `engine/loader/src/config.ts`, HMR in `engine/loader/src/hmr.ts`. Entry: `engine/loader/src/index.ts`. See `engine/loader/AGENTS.md`
-- **transpiler** (`engine/transpiler/src/`): CSS generation in `engine/transpiler/src/css.ts`, TypeScript in `engine/transpiler/src/typescript.ts`, DTS in `engine/transpiler/src/dts.ts`. Entry: `engine/transpiler/src/index.ts`. Tests: `engine/transpiler/test/`. See `engine/transpiler/AGENTS.md`
+- **core** (`engine/core/src/`): Token AST definitions in `engine/core/src/types/`, factory methods in `engine/core/src/tokens/`. Entry: `engine/core/src/index.ts`. See `engine/core/AGENTS.md`
+- **loader** (`engine/loader/src/`): Config loading in `engine/loader/src/config.ts`, module loading in `engine/loader/src/module.ts`, the build in `engine/loader/src/build.ts`. HMR is the plugin's (`tooling/plugin/`). Entry: `engine/loader/src/index.ts`. See `engine/loader/AGENTS.md`
+- **transpiler** (`engine/transpiler/src/`): CSS generation in `engine/transpiler/src/consume/css/`, TypeScript in `engine/transpiler/src/consume/ts/`, DTS in `engine/transpiler/src/consume/dts/`. Entry: `engine/transpiler/src/index.ts`. See `engine/transpiler/AGENTS.md`
 - **runtime** (`engine/runtime/src/`): Browser recipe runtime (~1.4KB) in `engine/runtime/src/index.ts`. See `engine/runtime/AGENTS.md`
 - **scanner** (`engine/scanner/src/`): Content scanning in `engine/scanner/src/scanner.ts`. Entry: `engine/scanner/src/index.ts`. See `engine/scanner/AGENTS.md`

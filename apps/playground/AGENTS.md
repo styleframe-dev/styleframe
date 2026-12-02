@@ -101,6 +101,8 @@ pnpm test --filter @styleframe/playground     # Vitest unit tests (jsdom)
 pnpm typecheck --filter @styleframe/playground
 ```
 
+The `typecheck` script checks nothing: it runs `vue-tsc -p tsconfig.json`, and that file has `files: []` and only references the others. To see the real state, run `pnpm --filter @styleframe/playground exec vue-tsc --noEmit -p tsconfig.app.json`. It reports errors that were there before your change, so compare the count before and after it.
+
 > Adding a `pg-*` recipe requires running `pnpm dev:playground` (or `build`) once so the plugin regenerates `.styleframe/styleframe.d.ts` before `typecheck` passes.
 
 Manual verification: run `pnpm dev:playground`, create a file from the tree, import it into `App.tsx`, press Ctrl/Cmd+S, and confirm the preview, CSS, and JS tabs update.
