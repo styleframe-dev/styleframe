@@ -18,7 +18,7 @@
 
 ## Storybook (`apps/storybook/`)
 
-- Stories in `apps/storybook/src/stories/`
+- Stories in `apps/storybook/stories/`
 - Use Storybook 10 + Vue 3
 - Stories should showcase all variants
 - See `apps/storybook/AGENTS.md`

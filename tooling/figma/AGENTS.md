@@ -401,11 +401,10 @@ Type guards: `isDTCGToken(value)`, `isDTCGGroup(value)`, `isDTCGAlias(value)`.
 | `src/converters/value-parsing.ts` | Color, dimension, and type value conversions |
 | `src/converters/codegen.ts` | Styleframe TypeScript code generation |
 | `src/converters/dtcg/index.ts` | DTCG module re-exports |
-| `src/converters/dtcg/types.ts` | DTCG format type definitions and type guards |
 | `src/converters/dtcg/to-dtcg.ts` | FigmaExportFormat → DTCG conversion |
 | `src/converters/dtcg/from-dtcg.ts` | DTCG → FigmaExportFormat conversion |
-| `src/converters/dtcg/type-mapping.ts` | Figma ↔ DTCG type mapping |
-| `src/converters/dtcg/alias-parsing.ts` | DTCG alias string parsing and creation |
+| `src/converters/dtcg/figma-bridge.ts` | Figma ↔ DTCG bridging |
+| `src/converters/dtcg/flatten-to-figma-dtcg.ts` | DTCG → Figma's per-mode files |
 | `src/plugin/code.ts` | Figma plugin backend (variable CRUD) |
 | `src/plugin/shared.ts` | Shared utilities (format detection, preview extraction) |
 | `src/plugin/ui/main.ts` | Plugin UI logic (import/export tabs) |

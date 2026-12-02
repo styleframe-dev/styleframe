@@ -316,6 +316,11 @@ For building custom composables:
 7. **Use semantic names** (`color.primary`, not `color.blue`).
 8. **Use `export *` in index files** for re-exports, not named exports.
 
+These inputs broke the theme before, so try them when you change a composable or a preset:
+
+- A custom colour set with `merge: false`.
+- A keyword token, like `@border-width.thin`, inside `calc()`.
+
 ---
 
 ## Common Patterns
