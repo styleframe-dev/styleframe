@@ -200,4 +200,5 @@ The app extends `../shared` which provides:
 - Using raw `useI18n()` instead of `useAppI18n()`.
 - Creating custom auth logic instead of leveraging `@nuxtjs/supabase` redirect options.
 - Adding pages without `useSeoMeta()`.
+- Pointing tests, scripts or experiments at the live Supabase project: it's the one behind sign-in and licence activation, so use a project of your own.
 - Using `alert()` for error messages instead of `useToast()`.

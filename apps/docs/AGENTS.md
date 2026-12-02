@@ -32,6 +32,7 @@ Run them from `apps/docs/`:
 - `pnpm typecheck` checks the app's types. It leaves out errors inside Docus's own files, as Open Components does.
 - `pnpm lighthouse` runs Lighthouse on the built homepage (`lighthouserc.mjs`, which takes its thresholds from the `@uxfront/site-checks` preset) and fails below 0.95 in any category. It slows the CPU by Lighthouse's default 4x, so a fast machine scores higher than GitHub's runners do. The nightly `Lighthouse` workflow (`.github/workflows/lighthouse.yml`) runs `node scripts/lighthouse-ci.mjs` on the docs build instead, when `main` changed since its last audit. The script reads the machine's CPU benchmark first and sets the slowdown from it, so GitHub's runners all emulate about the same phone. That holds across GitHub's runners only. Another kind of CPU, like a Mac's Apple Silicon, still scores much higher at the same multiplier, so only the nightly workflow's score counts.
 - If a build fails with 500s on `/raw/…` pages after a change to how pages are parsed (like the stems in `modules/nonRouteCategories.ts`), delete `.data/`. Nuxt Content caches parsed pages there by their content, so the cache keeps the old stems.
+- After a change to the site's app, not only its content, compare the built site with `main`'s: the same URLs, `llms.txt` and the `/raw/*.md` copies included, a width and height on every image, and the same order in the sidebar and the previous and next links. Each of these broke before.
 
 ## Directory Structure
 

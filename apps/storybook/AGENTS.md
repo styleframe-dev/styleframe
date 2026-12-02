@@ -21,57 +21,28 @@ apps/storybook/
 ├── vite.config.ts                # Vite config with Styleframe plugin + Vitest
 ├── .storybook/
 │   ├── main.ts                   # Storybook config: story globs, addons, framework
+│   ├── manager.ts                # Storybook UI settings
 │   ├── preview.ts                # Global preview settings, dark mode, a11y, CSS import
 │   ├── theme.ts                  # Custom Storybook UI themes (light/dark)
+│   ├── docs.css                  # Styles for the docs pages
 │   └── vitest.setup.ts           # Vitest + Storybook portable stories setup
 ├── .styleframe/
 │   └── styleframe.d.ts           # Auto-generated types for virtual:styleframe
+├── stories/
+│   ├── design-tokens/            # One story file per token category, like color.stories.ts
+│   ├── elements/                 # Stories for the element styles
+│   └── states/                   # Stories for the state styles
 └── src/
-    ├── theme/
-    │   ├── index.ts              # Barrel export for global styles
-    │   └── useGlobalStyles.ts    # Body reset, font smoothing, box-sizing
-    ├── design-tokens/            # 16 story files for each token category
-    │   ├── color.stories.ts
-    │   ├── color-shade.stories.ts
-    │   ├── color-tint.stories.ts
-    │   ├── color-level.stories.ts
-    │   ├── font-size.stories.ts
-    │   ├── font-weight.stories.ts
-    │   ├── font-family.stories.ts
-    │   ├── line-height.stories.ts
-    │   ├── letter-spacing.stories.ts
-    │   ├── spacing.stories.ts
-    │   ├── border-radius.stories.ts
-    │   ├── border-width.stories.ts
-    │   ├── border-style.stories.ts
-    │   ├── box-shadow.stories.ts
-    │   ├── breakpoint.stories.ts
-    │   └── scale.stories.ts
     ├── components/
-    │   ├── StoryGrid.vue          # Reusable grid/list layout for items
-    │   ├── StoryGrid.styleframe.ts
-    │   ├── ColorSwatch.vue        # Color token visualization with contrast ratio
-    │   ├── ColorShadeSwatch.vue   # Color shade variant swatch
-    │   ├── ColorTintSwatch.vue    # Color tint variant swatch
-    │   ├── ColorLevelSwatch.vue
-    │   ├── FontSizeSwatch.vue
-    │   ├── FontWeightSwatch.vue
-    │   ├── FontFamilySwatch.vue
-    │   ├── LineHeightSwatch.vue
-    │   ├── LetterSpacingSwatch.vue
-    │   ├── SpacingSwatch.vue
-    │   ├── BorderRadiusSwatch.vue
-    │   ├── BorderWidthSwatch.vue
-    │   ├── BorderStyleSwatch.vue
-    │   ├── BoxShadowSwatch.vue
-    │   ├── ScaleSwatch.vue
+    │   ├── design-tokens/        # The swatches, by category: borders, colors, layout,
+    │   │                         # scales, shadows, spacing, typography
     │   └── primitives/
     │       ├── SwatchCard.vue     # Card wrapper with preview/name/label slots
     │       ├── SwatchRow.vue      # Horizontal name/value display
-    │       ├── ProgressBar.vue    # Visual bar component
+    │       ├── StoryGrid.vue      # Reusable grid/list layout for items
     │       ├── BarChart.vue       # Chart visualization
-    │       ├── tokens.styleframe.ts  # Shared swatch design tokens
     │       └── index.ts           # Barrel export
+    ├── utils/                     # The theme event bus
     └── assets/                    # Static images (SVG, PNG, AVIF)
 ```
 
@@ -156,11 +127,11 @@ export const Default: Story = {
 
 | Category | Path Pattern | Description |
 |----------|-------------|-------------|
-| `Design Tokens/Colors/*` | `src/design-tokens/color*.stories.ts` | Color token visualization |
-| `Design Tokens/Typography/*` | `src/design-tokens/font*.stories.ts` | Typography tokens |
-| `Design Tokens/Spacing` | `src/design-tokens/spacing.stories.ts` | Spacing tokens |
-| `Design Tokens/Borders/*` | `src/design-tokens/border*.stories.ts` | Border tokens |
-| `Design Tokens/Effects/*` | `src/design-tokens/box-shadow.stories.ts` | Effect tokens |
+| `Design Tokens/Colors/*` | `stories/design-tokens/color*.stories.ts` | Color token visualization |
+| `Design Tokens/Typography/*` | `stories/design-tokens/font*.stories.ts` | Typography tokens |
+| `Design Tokens/Spacing` | `stories/design-tokens/spacing.stories.ts` | Spacing tokens |
+| `Design Tokens/Borders/*` | `stories/design-tokens/border*.stories.ts` | Border tokens |
+| `Design Tokens/Effects/*` | `stories/design-tokens/box-shadow.stories.ts` | Effect tokens |
 
 ### Design Token Story Pattern
 
@@ -288,10 +259,9 @@ Reusable building blocks in `src/components/primitives/`:
 |-----------|---------|
 | `SwatchCard` | Card with slots: default (preview), `#name`, `#label` |
 | `SwatchRow` | Horizontal row with name and value display |
-| `ProgressBar` | Visual bar for proportional values |
 | `BarChart` | Chart for comparative values |
 
-Shared tokens for primitives are in `primitives/tokens.styleframe.ts` (colors, spacing, typography, dimensions used across all swatch components).
+Each primitive keeps its styles in a `.styleframe.ts` file beside it, like `SwatchCard.styleframe.ts`.
 
 ---
 
@@ -325,6 +295,10 @@ pnpm storybook dev   # Start dev server on port 6006
 pnpm storybook build # Build static site
 ```
 
+The `typecheck` script checks nothing: it runs `vue-tsc -p tsconfig.json`, and that file has `files: []` and only references the others. To see the real state, run `pnpm --filter @styleframe/storybook exec vue-tsc --noEmit -p tsconfig.app.json`. It reports errors that were there before your change, so compare the count before and after it.
+
+To look at one story, build Storybook (`pnpm --filter @styleframe/storybook build`), find the story's id in `storybook-static/index.json`, and open `/iframe.html?id=<story-id>&viewMode=story` on the built site.
+
 ---
 
 ## Key Conventions
@@ -347,7 +321,7 @@ pnpm storybook build # Build static site
 ### New Design Token Story
 
 1. Create swatch component: `src/components/<Token>Swatch.vue` + `.styleframe.ts`
-2. Create story: `src/design-tokens/<token>.stories.ts`
+2. Create story: `stories/design-tokens/<token>.stories.ts`
 3. Import token values from `@styleframe/theme` (e.g., `<token>Values`)
 4. Use `StoryGrid` for the "All" story, individual stories with `args`
 
@@ -355,5 +329,4 @@ pnpm storybook build # Build static site
 
 1. Add to `src/components/primitives/`
 2. Create both `.vue` and `.styleframe.ts` files
-3. Use shared tokens from `primitives/tokens.styleframe.ts`
-4. Export from `primitives/index.ts`
+3. Export from `primitives/index.ts`

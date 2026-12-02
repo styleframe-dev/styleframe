@@ -1,5 +1,96 @@
 # Styleframe Design Token Composables
 
+## Presets and the composable index
+
+### Quick Start with Presets
+
+```ts
+import { styleframe } from 'styleframe';
+import { useDesignTokensPreset, useModifiersPreset, useUtilitiesPreset } from '@styleframe/theme';
+
+const s = styleframe();
+
+const { colorPrimary, spacingMd } = useDesignTokensPreset(s); // Flat — all tokens directly
+const modifiers = useModifiersPreset(s);   // All pseudo-state/element/media modifiers
+useUtilitiesPreset(s);                      // All utility classes
+
+export default s;
+```
+
+### Token Composables
+
+| Category | Composables |
+|----------|-------------|
+| **Colors** | `useColorDesignTokens`, `useColorLevelDesignTokens`, `useColorShadeDesignTokens`, `useColorTintDesignTokens` |
+| **Scales** | `useScaleDesignTokens`, `useScalePowersDesignTokens` |
+| **Spacing** | `useSpacingDesignTokens`, `useMultiplierDesignTokens` |
+| **Typography** | `useFontFamilyDesignTokens`, `useFontSizeDesignTokens`, `useFontWeightDesignTokens`, `useFontStyleDesignTokens`, `useLineHeightDesignTokens`, `useLetterSpacingDesignTokens` |
+| **Borders/Effects** | `useBorderWidthDesignTokens`, `useBorderRadiusDesignTokens`, `useBorderStyleDesignTokens`, `useBorderColorDesignTokens`, `useBoxShadowDesignTokens` |
+| **Breakpoints** | `useBreakpointDesignTokens` |
+| **Easing** | `useEasingDesignTokens` |
+| **Duration** | `useDurationDesignTokens` |
+| **Z-Index** | `useZIndexDesignTokens` |
+
+All composables take `s` (Styleframe instance) as first argument, accept optional custom values, and return typed token objects.
+
+```ts
+import { useColorDesignTokens, useSpacingDesignTokens, useMultiplierDesignTokens, useScaleDesignTokens, useScalePowersDesignTokens } from '@styleframe/theme';
+
+const { colorPrimary } = useColorDesignTokens(s, { primary: '#006cff' } as const);
+const { spacing } = useSpacingDesignTokens(s, { default: '1rem' } as const);
+const { scale } = useScaleDesignTokens(s, { default: '@minor-third' });
+const scalePowers = useScalePowersDesignTokens(s, scale);
+const { spacingSm, spacingMd } = useMultiplierDesignTokens(s, spacing, {
+    sm: scalePowers[-1],
+    md: scalePowers[0],
+});
+```
+
+### Modifier Categories
+
+| Composable | Examples |
+|------------|---------|
+| `usePseudoStateModifiers` | hover, focus, focusWithin, focusVisible, active, visited |
+| `usePseudoElementModifiers` | before, after, placeholder, selection, firstLetter |
+| `useFormStateModifiers` | disabled, enabled, checked, required, valid, invalid |
+| `useAriaStateModifiers` | ariaExpanded, ariaSelected, ariaDisabled, ariaPressed |
+| `useMediaPreferenceModifiers` | dark, motionSafe, motionReduce, contrastMore, print |
+| `useStructuralModifiers` | first, last, only, odd, even, empty |
+| `useDirectionalModifiers` | rtl, ltr |
+
+### Utility Categories (80+)
+
+Typography, Backgrounds, Borders, Effects, Filters, Flexbox & Grid, Layout, Sizing, Interactivity, Transforms, Transitions, Accessibility, SVG, Tables.
+
+### Recipes
+
+The theme ships no component recipes since 4.0.0: they're in `@inkline/theme`, with the same names and options. Write your own with `s.recipe()`, or with `createUseRecipe` for a composable that takes overrides:
+
+```ts
+import { createUseRecipe } from '@styleframe/theme';
+
+export const useExampleButtonRecipe = createUseRecipe('example-button', {
+    base: { paddingInline: '@0.75', borderRadius: '@border-radius.md' },
+    variants: {
+        color: {
+            primary: { background: '@color.primary', color: '@color.white' },
+        },
+    },
+    defaultVariants: { color: 'primary' },
+});
+
+useExampleButtonRecipe(s);
+```
+
+### Shorthand Utilities
+
+```ts
+import { useShorthandUtilitiesPreset } from '@styleframe/theme';
+useShorthandUtilitiesPreset(s); // Tailwind-style: m, p, w, text, etc.
+```
+
+---
+
 ## @styleframe/theme Package
 
 ### Colors
@@ -401,3 +492,24 @@ selector('h1', { fontSize: ref(fontSizeLg) });
 - Conservative: Minor Third (1.2) → Major Third (1.25)
 - Balanced: Minor Third (1.2) → Perfect Fourth (1.333)
 - Bold: Major Third (1.25) → Perfect Fifth (1.5)
+
+---
+
+## Composable naming conventions
+
+| Type | Pattern | Example |
+|------|---------|---------|
+| Variables | `use<Context>Variables()` | `useColorVariables(s)` |
+| Selectors | `use<Context>Selectors()` | `useButtonSelectors(s)` |
+| Utilities | `use<Context>Utilities()` | `useSpacingUtilities(s)` |
+| Recipes | `use<Context>Recipe()` | `useExampleButtonRecipe(s)` |
+
+All composable variables MUST use `{ default: true }`:
+
+```ts
+export function useColorVariables(s: Styleframe) {
+    const { variable, ref } = s;
+    const colorPrimary = variable('color.primary', '#006cff', { default: true });
+    return { colorPrimary };
+}
+```
