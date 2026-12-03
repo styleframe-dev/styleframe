@@ -6,7 +6,7 @@
 From simple UI styles to full Design Systems, write code using Styleframe’s powerful TypeScript CSS API — AI-ready by design.
 
 [![npm version](https://img.shields.io/npm/v/styleframe.svg)](https://www.npmjs.com/package/styleframe)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/styleframe-dev/styleframe/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Discord](https://img.shields.io/discord/1395724958919032943?label=Discord&logo=discord)](https://discord.gg/KCVwuGz44M)
 
 [Homepage](https://styleframe.dev) · [Documentation](https://styleframe.dev/docs)
@@ -19,7 +19,7 @@ From simple UI styles to full Design Systems, write code using Styleframe’s po
 
 ## ✨ Features
 
-- **🛡️ Type-safe CSS API** - Catch style bugs at compile time with full TypeScript support
+- **🛡️ Type-safe CSS API** - Your editor checks every API call as you type, and `styleframe check` reports references to tokens that don't exist
 - **🧩 Composable & Modular** - Build design systems from reusable, composable functions
 - **🎨 Built-in Theming** - Create light/dark modes and custom themes effortlessly
 - **⚡ Framework Agnostic** - Works with React, Vue, Svelte, Solid, Astro, and more
@@ -37,7 +37,7 @@ npx styleframe init && npm install
 pnpx styleframe init && pnpm install
 
 # yarn
-yarn styleframe init && yarn install
+yarn dlx styleframe init && yarn install
 
 # bun
 bunx styleframe init && bun install
@@ -45,9 +45,10 @@ bunx styleframe init && bun install
 
 Using the CLI command above, it will:
 
-- Install `styleframe` as a development dependency to your project
-- Add the `styleframe` plugin to Vite, if possible
-- Create a new `styleframe.config.ts` file
+- Add the `styleframe` packages to your `package.json`: seven as development dependencies, and `@styleframe/runtime` as a dependency
+- Add the `styleframe` plugin to `vite.config.ts` or `nuxt.config.ts`, if your project has one
+- Create a new `styleframe.config.ts` file, unless you already have one
+- Create or update `tsconfig.json` with the Styleframe includes
 
 ## 💡 Usage
 
@@ -110,34 +111,32 @@ See the [installation guide](https://styleframe.dev/docs/getting-started/install
 
 - **[Getting Started](https://styleframe.dev/docs/getting-started/introduction)** - Learn the basics
 - **[API Reference](https://styleframe.dev/docs/api/variables)** - Complete API documentation
-- **[Guides](https://styleframe.dev/docs/resources/guides)** - Step-by-step tutorials
-- **[Examples](https://github.com/styleframe-dev/examples)** - Real-world examples
+- **[Guides](https://styleframe.dev/docs/getting-started/guides)** - Step-by-step tutorials
 
 ## 🤝 Community
 
 - **[Discord](https://discord.gg/KCVwuGz44M)** - Chat with the community
-- **[GitHub Issues](https://github.com/styleframe-dev/styleframe/issues)** - Report bugs or request features
-- **[Discussions](https://github.com/styleframe-dev/styleframe/discussions)** - Ask questions and share ideas
+- **[GitHub Issues](https://github.com/uxfront-com/styleframe/issues)** - Report bugs or request features
 
 ## 🛠️ Development
 
 ```bash
 # Clone the repository
-git clone https://github.com/styleframe-dev/styleframe.git
+git clone https://github.com/uxfront-com/styleframe.git
 
 # Install dependencies
 pnpm install
 
-# Run tests
-pnpm test
-
 # Build
 pnpm build
+
+# Run tests
+pnpm test
 ```
 
 ## 📝 License
 
-Styleframe is [MIT licensed](https://github.com/styleframe-dev/styleframe/blob/main/LICENSE).
+Styleframe is [MIT licensed](./LICENSE).
 
 ## 💎 Styleframe Pro
 
