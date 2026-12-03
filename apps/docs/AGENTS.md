@@ -28,11 +28,11 @@ Run them from `apps/docs/`:
 
 - `pnpm build` runs `nuxt generate` and writes the static site to `.output/public`.
 - `pnpm test` runs the unit tests, and `pnpm test:build` checks the built site: every prerendered page has a 1200 × 630 social card, and the product and legal pages keep main's titles, links and Markdown copies (`test/pages.build.test.ts`).
-- `pnpm check:seo` reads the built site as a crawler does, with the shared `@uxfront/site-checks` checker and the rules in `site-checks.config.mjs`: the sitemap lists exactly the indexable pages, each with a `<lastmod>`, and each page has the title, description, canonical URL, one `<h1>`, Open Graph and Twitter tags and structured data that search needs. It checks `robots.txt` and `llms.txt` too. It prints each rule it ran with the problems it found, then how many pages it checked, and exits 1 on any problem. CI runs it after `test:build`.
+- `pnpm check:seo` reads the built site as a crawler does, with the shared `@uxfront/site-checks` checker and the rules in `site-checks.config.mjs`. It checks that the sitemap lists exactly the indexable pages, each with a `<lastmod>`, and each page has the title, description, canonical URL, one `<h1>`, Open Graph and Twitter tags and structured data that search needs. It checks `robots.txt` and `llms.txt` too. It prints each rule it ran with the problems it found, then how many pages it checked, and exits 1 on any problem. CI runs it after `test:build`.
 - `pnpm typecheck` checks the app's types. It leaves out errors inside Docus's own files, as Open Components does.
 - `pnpm lighthouse` runs Lighthouse on the built homepage (`lighthouserc.mjs`, which takes its thresholds from the `@uxfront/site-checks` preset) and fails below 0.95 in any category. It slows the CPU by Lighthouse's default 4x, so a fast machine scores higher than GitHub's runners do. The nightly `Lighthouse` workflow (`.github/workflows/lighthouse.yml`) runs `node scripts/lighthouse-ci.mjs` on the docs build instead, when `main` changed since its last audit. The script reads the machine's CPU benchmark first and sets the slowdown from it, so GitHub's runners all emulate about the same phone. That holds across GitHub's runners only. Another kind of CPU, like a Mac's Apple Silicon, still scores much higher at the same multiplier, so only the nightly workflow's score counts.
 - If a build fails with 500s on `/raw/…` pages after a change to how pages are parsed (like the stems in `modules/nonRouteCategories.ts`), delete `.data/`. Nuxt Content caches parsed pages there by their content, so the cache keeps the old stems.
-- After a change to the site's app, not only its content, compare the built site with `main`'s: the same URLs, `llms.txt` and the `/raw/*.md` copies included, a width and height on every image, and the same order in the sidebar and the previous and next links. Each of these broke before.
+- After a change to the site's app, beyond its content, compare the built site with `main`'s: the same URLs, `llms.txt` and the `/raw/*.md` copies included, a width and height on every image, and the same order in the sidebar and the previous and next links. Each of these broke before.
 
 ## Directory structure
 
@@ -55,13 +55,13 @@ content/home/               # The homepage's code samples, highlighted at build 
 
 **Navigation sections:** The docs site groups these folders into three top-level navigation sections (see `apps/docs/app/constants/sections.ts`):
 
-- **Getting Started** → `01.getting-started/`, with `08.tooling/`, `09.integrations/` and `10.migration/` below it
-- **API Reference** → `02.api/`
-- **Theme** → `03.design-tokens/`, `04.elements/`, `06.utilities/` and `07.modifiers/`, shown as three tabs: Design Tokens, Elements and Utilities (with Modifiers)
+- **Getting Started:** `01.getting-started/`, with `08.tooling/`, `09.integrations/` and `10.migration/` below it
+- **API Reference:** `02.api/`
+- **Theme:** `03.design-tokens/`, `04.elements/`, `06.utilities/` and `07.modifiers/`, shown as three tabs: Design Tokens, Elements and Utilities (with Modifiers)
 
 The component recipe pages, once `05.components/`, moved to Inkline's docs with `@inkline/theme` in `@styleframe/theme` 4.0.0. The `routeRules` in `nuxt.config.ts` redirect each former page, `/docs/theme/components/<slug>`, to its page at `https://inkline.io/docs/react/recipes/<slug>` with its own 301, and `test/component-redirects.build.test.ts` checks them.
 
-**Numbering convention:** Directories and files use `NN.` prefixes for ordering (e.g., `01.introduction.md`, `06.colors.md`). Index files use `00.index.md`. Subdirectories follow the same pattern.
+**Numbering convention:** Directories and files use `NN.` prefixes for ordering, like `01.introduction.md` and `06.colors.md`. Index files use `00.index.md`. Subdirectories follow the same pattern.
 
 ---
 
@@ -78,9 +78,9 @@ navigation:
 ---
 ```
 
-- `title` — Page title (required). Do NOT use H1 headings in the body; the title is rendered from frontmatter.
-- `description` — Brief description (required). Used for SEO and page previews. Keep it between 70 and 160 characters and unique across the site, since `pnpm check:seo` fails the gate on a description that's shorter, longer or shared with another page. A page that sets `seo.description` is checked on that instead.
-- `navigation.icon` — Lucide icon identifier (optional). Format: `i-lucide-<icon-name>`.
+- `title`: the page's title (required). The page renders it as its H1, so don't put an H1 in the body.
+- `description`: a brief description (required). Used for SEO and page previews. Keep it between 70 and 160 characters and unique across the site, since `pnpm check:seo` fails the gate on a description that's shorter, longer or shared with another page. A page that sets `seo.description` is checked on that instead.
+- `navigation.icon`: a Lucide icon identifier (optional). Format: `i-lucide-<icon-name>`.
 
 ---
 
@@ -137,7 +137,7 @@ Headings are in sentence case. These names keep their capitals in a heading, bes
 
 ### Tabbed code blocks
 
-The primary pattern for code examples uses tabs with Code, Output, and optionally Usage:
+The primary pattern for code examples uses tabs with Code, Output and, optionally, Usage:
 
 ```markdown
 ::tabs
@@ -273,7 +273,7 @@ Document core Styleframe methods. Each method gets an H2 heading with the functi
 
 ### Design token pages (`03.design-tokens/`)
 
-Document `@styleframe/theme` composables. Each composable (e.g., `useColorDesignTokens`, `useColorLevelDesignTokens`) gets its own H2 section. Show:
+Document `@styleframe/theme` composables. Each composable, like `useColorDesignTokens` or `useColorLevelDesignTokens`, gets its own H2 section. Show:
 1. Default usage with tabbed Code/Output
 2. Custom values variant
 3. Extending defaults variant
@@ -284,17 +284,17 @@ Include default value tables and tips about `as const` usage.
 
 Document utility composables. Show:
 1. Basic usage with the utility creator function
-2. Directional variants (for spacing, border, etc.) in a reference table
-3. Modifier integration (hover, focus, etc.)
+2. Directional variants, like those for spacing and borders, in a reference table
+3. Modifier integration, like hover and focus
 4. HTML Usage tab with class name examples
 
-Class name format: `_property-name:value` (e.g., `_margin:sm`), with modifier prefix: `_hover:margin:sm`.
+Class name format: `_property-name:value`, like `_margin:sm`, with modifier prefix: `_hover:margin:sm`.
 
 ### Modifier pages (`07.modifiers/`)
 
 Document modifier composables. Each modifier gets its own H2 with tabbed Code/Output/Usage. Include:
-1. Individual modifier functions (e.g., `useHoverModifier`)
-2. Batch function (e.g., `usePseudoStateModifiers`)
+1. Individual modifier functions, like `useHoverModifier`
+2. The batch function, like `usePseudoStateModifiers`
 3. CSS selector mapping table
 4. Combined modifier examples
 
@@ -305,7 +305,7 @@ Document modifier composables. Each modifier gets its own H2 with tabbed Code/Ou
 Use relative paths starting with `/docs/`:
 
 ```markdown
-[Learn more about variables →](/docs/api/variables)
+[Learn more about variables](/docs/api/variables)
 [See the recipes API](/docs/api/recipes)
 ```
 
