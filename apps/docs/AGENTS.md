@@ -79,7 +79,7 @@ navigation:
 ```
 
 - `title` — Page title (required). Do NOT use H1 headings in the body; the title is rendered from frontmatter.
-- `description` — Brief description (required). Used for SEO and page previews.
+- `description` — Brief description (required). Used for SEO and page previews. Keep it between 70 and 160 characters and unique across the site, since `pnpm check:seo` fails the gate on a description that's shorter, longer or shared with another page. A page that sets `seo.description` is checked on that instead.
 - `navigation.icon` — Lucide icon identifier (optional). Format: `i-lucide-<icon-name>`.
 
 ---
