@@ -1,11 +1,11 @@
-# Styleframe Documentation Site
+# Styleframe documentation site
 
 This directory contains the Styleframe documentation site, styleframe.dev. It runs on the same setup as the Open Components site: [Docus](https://docus.dev) renders the Markdown in `content/docs/`, on top of the `@uxfront/layer-ui` and `@uxfront/layer-docs` layers. An AI agent working here should understand the site's structure, formatting conventions and content patterns, so the pages it writes or changes are indistinguishable from the existing ones.
 
 ## How the site is built
 
 - **Docus only on the docs and the changelog.** `app/app.vue` mounts Docus's shell (header, sidebar, search) on `/docs/**` and `/changelog/**`. Every other page brings its own layout, built from the UXFront kit (`@uxfront/ui`, `@uxfront/scene`).
-- **URLs come from `app/constants/sections.ts`.** `content.config.ts` replaces Docus's `docs` collection with one source per folder, so `03.design-tokens/06.colors.md` is served at `/docs/theme/design-tokens/colors`. Keep the collection name `docs`: Docus's pages, `server/lib/docs.ts` and the sitemap query it. `modules/nonRouteCategories.ts` gives each page a `stem` from its file with its section in front (`docsStem()`), because Nuxt Content orders the sidebar and the previous and next links by stem.
+- **URLs come from `app/constants/sections.ts`.** `content.config.ts` replaces Docus's `docs` collection with one source per folder, so `03.design-tokens/06.colors.md` is served at `/docs/theme/design-tokens/colors`. Keep the collection name `docs`: Docus's pages, `server/lib/docs.ts` and the sitemap query it. `modules/nonRouteCategories.ts` gives each page a `stem` from its file with its section in front (`docsStem()`), since Nuxt Content orders the sidebar and the previous and next links by stem.
 - **Category folders aren't in the URL.** A folder whose `.navigation.yml` sets `route: false`, like `04.elements/02.base/`, is a sidebar group only: `modules/nonRouteCategories.ts` drops it from its pages' paths, and `app/utils/foldNonRouteCategories.ts` groups the sidebar by it again.
 - **Sections are tabs below the header.** `useDocsSections()` turns the navigation into Getting Started, API Reference and Theme's three sub-sections (Design Tokens, Elements, Utilities), and the overrides of Docus's `AppHeaderBottom`, `AppHeaderBody` (the header's menu on smaller screens), `DocsAsideLeftBody` and `DocsAsideMobileBar` show them.
 - **The docs page is Docus's, with one change.** `app/pages/[[lang]]/[...slug].vue` builds "Edit this page" from the page's file (`docsSourceStem()`), not its section-prefixed `stem`.
@@ -15,7 +15,7 @@ This directory contains the Styleframe documentation site, styleframe.dev. It ru
 - **The homepage** (`app/pages/index.vue`) keeps main's homepage in the UXFront style: one chapter per section. The hero and the finale draw formations from the catalog: `tokens`, with a button that re-themes it, and `corridor`. The scene needs one formation per section. A chapter with a code sample, an image or a video holds the catalog's `outline`, with `lines: true` for code, `device()`, from `app/lib/formations/`, holds the fluid section, and the catalog's `empty()` every other section. `outline` gathers the particles around the chapter's code panel or medium (its `[data-outline]` element) as it scrolls in, and the code or medium fades in once the engine has moved every particle in, over the start of the section's hold. The formation writes the gather on the element as `data-gather` and the fade as `--ux-reveal`, which `UxSplit` applies once the scene is drawing with motion on. `UxSplit` holds its formation from an inner stage (`data-stage`) that starts 15vh above the section, so the code is in by the time the section's top is 30% down the screen. The particles keep to the element by the page's own scroll, so the outline's position never lags it. `device()` draws a device that grows from a phone to a desktop as the fluid section scrolls by, and `empty()` draws nothing. The product pages do the same. A chapter with a code sample or a picture is a `UxSplit`, which shows it beside the copy (its `aside` slot), and stacks them on the screens the scene stacks (`STACKED_QUERY`). The config section's features are `SiteFeatures`, below the split and outside any stage. The fluid section is a `UxSplit` with `align="center"`, and nothing beside it. Its code samples live in `content/home/`, a data collection, so Nuxt Content highlights them when the site is built and the page ships no highlighter. The AI chapter's waitlist (`SiteWaitlist.vue`) signs people up to the Loops group `ai`, at most once a minute per browser.
 - **Unknown routes** get the UXFront error page, `app/error.vue`, which replaces Docus's.
 - **The first paint.** The UXFront pages inline every style they render, and `@uxfront/layer-ui` loads the entry stylesheet, and the chunk stylesheets the docs make the build write, after their first paint. It loads the web fonts then too, but only the ones under `/_fonts/`, where `@nuxt/fonts` 0.14 writes them. So the docs depend on `@nuxt/fonts` 0.14 themselves: without it, Nuxt loads the 1.x the other apps install, which writes them to `/_nuxt/fonts/` and leaves them in the head (`test/fonts.build.test.ts`).
-- **The changelog** is `content/changelog/<version>.md`, rendered by `app/pages/changelog/`. `nuxt.config.ts` lists every entry for prerendering, because the crawler skips links like `/changelog/3.9.0`.
+- **The changelog** is `content/changelog/<version>.md`, rendered by `app/pages/changelog/`. `nuxt.config.ts` lists every entry for prerendering, since the crawler skips links like `/changelog/3.9.0`.
 - **Agents and SEO.** Docus writes `llms.txt`, `llms-full.txt` and the social cards, and `server/middleware/raw-markdown.ts` serves each page's source at `/raw/<path>.md`. The homepage and the product pages are Vue pages, so their text for agents lives in `content/landing/`, one Markdown file per page that says what the page says: change both together. With the legal pages they make the `landing` collection, which `llms.txt` lists under "Landing", as on main. `server/routes/sitemap.xml.get.ts` lists the site's own pages from `server/lib/pages.ts`, then the docs and the changelog.
 - **The head of every page.** The homepage and the product and legal pages call `useSiteHead()` (`app/composables/useSiteHead.ts`), in place of the layer's `useUxHead()`. It sets what `useUxHead()` sets, plus the Twitter title and description, and their structured data from `app/utils/structuredData.ts`: on the homepage, one graph with the `WebSite`, the `Organization` that publishes it (UXFront is its parent) and the `SoftwareSourceCode`. Every other page is a `WebPage` of the site. The docs and changelog pages call `useDocsHead()` in place of Docus's `useSeo()`, for a `TechArticle` and a `BreadcrumbList` whose items are all pages. Don't add a `SoftwareApplication`: Google's Rich Results Test reports it as an error without `offers` or `aggregateRating`.
 - **Dates come from Git.** `modules/gitDates.ts` reads the last commit that changed each file in `content/` and `app/pages/` when the site is built. The sitemap's `<lastmod>` and a docs page's `dateModified` use them. A new product page lists its files in `server/lib/pages.ts`. A shallow clone has no history to read, so the build warns and leaves the dates out: fetch the whole history before it builds (`git fetch --unshallow`).
@@ -34,7 +34,7 @@ Run them from `apps/docs/`:
 - If a build fails with 500s on `/raw/…` pages after a change to how pages are parsed (like the stems in `modules/nonRouteCategories.ts`), delete `.data/`. Nuxt Content caches parsed pages there by their content, so the cache keeps the old stems.
 - After a change to the site's app, not only its content, compare the built site with `main`'s: the same URLs, `llms.txt` and the `/raw/*.md` copies included, a width and height on every image, and the same order in the sidebar and the previous and next links. Each of these broke before.
 
-## Directory Structure
+## Directory structure
 
 ```
 content/docs/
@@ -65,7 +65,7 @@ The component recipe pages, once `05.components/`, moved to Inkline's docs with 
 
 ---
 
-## Frontmatter Format
+## Frontmatter format
 
 Every page starts with YAML frontmatter:
 
@@ -84,33 +84,58 @@ navigation:
 
 ---
 
-## Page Structure Convention
+## Page types
 
-Most documentation pages follow this consistent section order:
+Every page follows the outline for its page type in [`DOCS.md`](https://github.com/uxfront-com/.github/blob/main/DOCS.md), the docs structure every UXFront site shares. It gives each page type how it opens and its `##` headings, in order, and one name for each section the sites share. So a page opens with a paragraph that says what the feature lets you do. It has no Overview, "Why use…?" or "Best practices" section, and each of their points goes in the section it's about.
 
-1. **Overview** (`## Overview`) — 1-3 sentences explaining what the feature is.
-2. **Why use [feature]?** (`## Why Use [Feature]?` or `## Why use [feature]?`) — Bulleted list of benefits, each with a bold lead phrase.
-3. **Feature content** — The main documentation. Structure varies by section type (see below).
-4. **Examples** (`## Examples`) — Real-world usage examples with tabbed code blocks.
-5. **Best Practices** (`## Best Practices`) — Bulleted list of do's and don'ts.
-6. **FAQ** (`## FAQ`) — Accordion-style Q&A section.
+This table gives each page its type. The first row that matches a page's path, from the repository's root, decides it, and the structure check reads it:
 
-Not every page has all sections. Simpler pages may omit Examples or FAQ.
+| Path | Page type | Note |
+| --- | --- | --- |
+| `apps/docs/content/docs/01.getting-started/01.introduction.md` | Introduction | |
+| `apps/docs/content/docs/01.getting-started/02.installation.md` | Installation | |
+| `apps/docs/content/docs/01.getting-started/02.installation/**` | Installation | |
+| `apps/docs/content/docs/01.getting-started/03.guides.md` | Index | |
+| `apps/docs/content/docs/01.getting-started/03.guides/**` | Guide | |
+| `apps/docs/content/docs/01.getting-started/06.comparisons.md` | Index | |
+| `apps/docs/content/docs/01.getting-started/**` | Concept | The comparisons and licensing |
+| `apps/docs/content/docs/02.api/**` | Concept | |
+| `apps/docs/content/docs/{03.design-tokens,04.elements,06.utilities,07.modifiers}/00.index.md` | Concept | Each section's first page |
+| `apps/docs/content/docs/03.design-tokens/09.fluid-design/**` | Concept | |
+| `apps/docs/content/docs/{03.design-tokens,04.elements,06.utilities,07.modifiers}/**` | Reference | |
+| `apps/docs/content/docs/08.tooling/01.cli.md` | Reference | |
+| `apps/docs/content/docs/{08.tooling,09.integrations}/**` | Concept | |
+| `apps/docs/content/docs/10.migration/**` | Guide | |
+| `apps/docs/content/changelog/*.md` | Changelog entry | |
+| `apps/docs/content/{home,landing,legal}/**` | skip | The homepage's code, the landing pages' Markdown copies and the legal text |
+| `README.md` | README | |
+| `{engine/*,theme,tooling/*}/README.md` | README | The published packages |
+
+Headings are in sentence case. These names keep their capitals in a heading, beside the ones `DOCS.md` lists:
+
+| Proper noun |
+| --- |
+| Styleframe Pro |
+| Styleframe Community |
+| MIT License |
+| Figma |
+| Storybook |
+| Tailwind CSS |
+| Tailwind |
+| Vanilla Extract |
+
+### Heading levels
+
+- **H1 (`#`):** never in the page's body. The title comes from the front matter.
+- **H2 (`##`):** the outline's sections, and the page's topics, like a composable's name (`` ## `useColorDesignTokens` ``).
+- **H3 (`###`):** the parts of an H2 section, like "Default values" or "Creating custom tokens".
+- **H4 (`####`):** rare. `::steps{level="4"}` blocks use it.
 
 ---
 
-## Heading Hierarchy
+## Code examples
 
-- **H1 (`#`)** — NEVER used in page body. Title comes from frontmatter.
-- **H2 (`##`)** — Main sections: `Overview`, `Why Use X?`, function names (`` ## `useColorDesignTokens` ``), `Examples`, `Best Practices`, `FAQ`.
-- **H3 (`###`)** — Subsections within H2: `Naming Convention`, `Default Values`, `Creating Custom X`.
-- **H4 (`####`)** — Rare. Used inside `::steps{level="4"}` blocks.
-
----
-
-## Code Examples
-
-### Tabbed Code Blocks
+### Tabbed code blocks
 
 The primary pattern for code examples uses tabs with Code, Output, and optionally Usage:
 
@@ -151,13 +176,13 @@ export default s;
 - Always end config files with `export default s;`.
 - Use 4-space indentation inside CSS output blocks.
 
-### Inline Code
+### Inline code
 
 - Use backticks for: variable names (`` `colorPrimary` ``), CSS properties (`` `--color--primary` ``), function names (`` `useColorDesignTokens()` ``), class names (`` `_margin:md` ``), values (`` `'1rem'` ``).
 
 ---
 
-## Special Components
+## Special components
 
 ### Tips
 
@@ -189,7 +214,7 @@ More content.
 ::
 ```
 
-### Story Previews (Storybook demos)
+### Story previews (Storybook demos)
 
 ```markdown
 ::story-preview
@@ -200,7 +225,7 @@ panel: true
 ::
 ```
 
-### Inkline Examples (Component demos)
+### Inkline examples (component demos)
 
 ```markdown
 ::inkline-example
@@ -240,22 +265,22 @@ Another answer.
 
 ---
 
-## Content Patterns by Section Type
+## Content patterns by section type
 
-### API Pages (`02.api/`)
+### API pages (`02.api/`)
 
-Document core Styleframe methods. Each method gets an H2 heading with the function signature. Show tabbed Code/Output examples for each. Include a "Naming Convention" or similar subsection when the method has naming rules. End with Best Practices and FAQ.
+Document core Styleframe methods. Each method gets an H2 heading with the function signature. Show tabbed Code/Output examples for each. Include a "Naming convention" or similar subsection when the method has naming rules.
 
-### Design Token Pages (`03.design-tokens/`)
+### Design token pages (`03.design-tokens/`)
 
 Document `@styleframe/theme` composables. Each composable (e.g., `useColorDesignTokens`, `useColorLevelDesignTokens`) gets its own H2 section. Show:
 1. Default usage with tabbed Code/Output
 2. Custom values variant
 3. Extending defaults variant
 
-Include default value tables and tips about `as const` usage. End with Best Practices and FAQ.
+Include default value tables and tips about `as const` usage.
 
-### Utility Pages (`06.utilities/`)
+### Utility pages (`06.utilities/`)
 
 Document utility composables. Show:
 1. Basic usage with the utility creator function
@@ -265,7 +290,7 @@ Document utility composables. Show:
 
 Class name format: `_property-name:value` (e.g., `_margin:sm`), with modifier prefix: `_hover:margin:sm`.
 
-### Modifier Pages (`07.modifiers/`)
+### Modifier pages (`07.modifiers/`)
 
 Document modifier composables. Each modifier gets its own H2 with tabbed Code/Output/Usage. Include:
 1. Individual modifier functions (e.g., `useHoverModifier`)
@@ -275,7 +300,7 @@ Document modifier composables. Each modifier gets its own H2 with tabbed Code/Ou
 
 ---
 
-## Cross-References
+## Cross-references
 
 Use relative paths starting with `/docs/`:
 
@@ -288,25 +313,15 @@ Do NOT invent cross-references. Only link to pages that exist in the directory s
 
 ---
 
-## Voice and Tone
+## What every example needs
 
-- **Second person** — "You define a variable using..." not "One defines..."
-- **Imperative for instructions** — "Create a spacing variable" not "A spacing variable should be created"
-- **Direct and concise** — No filler words ("simply", "just", "obviously", "it should be noted that")
-- **Bold lead phrases** in bulleted lists — `**Create consistent spacing**: Reference design tokens for...`
-- **Moderate formality** — Technical but approachable. Not overly casual.
+Each page's outline comes from [Page types](#page-types), and its sentences from the `writing-voice` skill. These rules are only Styleframe's, for the examples a page shows:
 
----
-
-## Best Practices for Writing Documentation
-
-1. **Match existing patterns exactly.** Read 2-3 similar pages before writing a new one.
-2. **Every code example must be syntactically correct** and use real Styleframe APIs.
-3. **Show Code AND Output** — Always pair TypeScript config with generated CSS.
-4. **Use `as const`** on value objects in all composable examples.
-5. **Include the full import chain** — Show all necessary imports at the top of each code block.
-6. **Document edge cases** in FAQ sections, not inline.
-7. **Keep descriptions grounded in source code** — Do not invent behaviors, parameters, or return values.
-8. **Use semantic color/token names** in examples — `primary`, `secondary`, not `blue`, `gray`.
-9. **Preserve `export default s;`** at the end of every `styleframe.config.ts` example.
-10. **Use 4-space indentation** in CSS output blocks to match existing convention.
+1. **Every code example is syntactically correct** and uses real Styleframe APIs.
+2. **Show the code and its output.** Pair the TypeScript config with the CSS it generates.
+3. **Use `as const`** on value objects in every composable example.
+4. **Include the full import chain.** Show every import a code block needs at its top.
+5. **Keep descriptions grounded in the source code.** Don't invent behaviors, parameters or return values.
+6. **Use semantic color and token names** in examples, like `primary` and `secondary`, not `blue` or `gray`.
+7. **Keep `export default s;`** at the end of every `styleframe.config.ts` example.
+8. **Use 4-space indentation** in CSS output blocks, to match the existing pages.

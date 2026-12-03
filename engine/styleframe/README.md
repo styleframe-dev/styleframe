@@ -1,3 +1,7 @@
+# styleframe
+
+Styleframe is an open-source tool for writing type-safe, composable CSS in TypeScript, from design tokens and themes to utilities and recipes. It's built on what we learned from over 10 years of work on design systems for successful companies.
+
 <div align="center">
   <img src="https://styleframe.dev/logotype-light.svg" alt="Styleframe" width="320" height="120">
 
@@ -15,19 +19,7 @@ Write everything from simple UI styles to full design systems with Styleframe’
 
 ---
 
-# styleframe
-
-## Features
-
-- **Type-safe CSS API**: Your editor checks every API call as you type, and `styleframe check` reports references to tokens that don't exist.
-- **Composable & Modular**: You build design systems from reusable, composable functions.
-- **Built-in Theming**: You create light and dark modes and custom themes.
-- **Framework Agnostic**: It works with React, Vue, Svelte, Solid, Astro and more.
-- **First-class DX**: You get IDE autocomplete, in-editor docs and static analysis.
-
-## Quick Start
-
-### Installation
+## Install
 
 ```bash
 # npm
@@ -82,13 +74,15 @@ theme("dark", (ctx) => {
 export default s;
 ```
 
-## Why styleframe?
+## Features
 
-We've worked on design systems for successful companies for over 10 years, and we've learned a lot along the way about what makes a great design system. Styleframe is built on what we learned, to help you build your own.
+- **Type-safe CSS API**: Your editor checks every API call as you type, and `styleframe check` reports references to tokens that don't exist.
+- **Composable & Modular**: You build design systems from reusable, composable functions.
+- **Built-in Theming**: You create light and dark modes and custom themes.
+- **Framework Agnostic**: It works with React, Vue, Svelte, Solid, Astro and more.
+- **First-class DX**: You get IDE autocomplete, in-editor docs and static analysis.
 
-[Read more](https://styleframe.dev/docs) about Styleframe's philosophy and design principles.
-
-## Framework Integration
+## Framework integration
 
 Styleframe works with any framework:
 
