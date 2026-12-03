@@ -14,15 +14,15 @@ const props = defineProps<{
 	listed?: boolean;
 }>();
 
-// On /changelog, the notes' headings lose their ids, which every entry's New
-// section would share.
+// On /changelog, the notes' headings move down a level, below the entry's
+// <h2> title, and lose their ids, which every entry's New section would share.
 const listedHeading =
 	(heading: Component): FunctionalComponent =>
 	(_props, { slots }) =>
 		h(heading, null, slots);
 const listedHeadings = {
-	h3: listedHeading(ProseH3),
-	h4: listedHeading(ProseH4),
+	h2: listedHeading(ProseH3),
+	h3: listedHeading(ProseH4),
 };
 
 // Entries are dated like 2026-06-14, which Date reads as midnight UTC: formatted

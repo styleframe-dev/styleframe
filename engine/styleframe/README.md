@@ -17,17 +17,9 @@ Write everything from simple UI styles to full design systems with Styleframe’
 
 # styleframe
 
-## Features
+Styleframe is an open-source tool for writing type-safe, composable CSS in TypeScript, from design tokens and themes to utilities and recipes. It's built on what we learned from over 10 years of work on design systems for successful companies, to help you build your own.
 
-- **Type-safe CSS API**: Your editor checks every API call as you type, and `styleframe check` reports references to tokens that don't exist.
-- **Composable & Modular**: You build design systems from reusable, composable functions.
-- **Built-in Theming**: You create light and dark modes and custom themes.
-- **Framework Agnostic**: It works with React, Vue, Svelte, Solid, Astro and more.
-- **First-class DX**: You get IDE autocomplete, in-editor docs and static analysis.
-
-## Quick Start
-
-### Installation
+## Install
 
 ```bash
 # npm
@@ -82,13 +74,15 @@ theme("dark", (ctx) => {
 export default s;
 ```
 
-## Why styleframe?
+## Features
 
-We've worked on design systems for successful companies for over 10 years, and we've learned a lot along the way about what makes a great design system. Styleframe is built on what we learned, to help you build your own.
+- **Type-safe CSS API**: Your editor checks every API call as you type, and `styleframe check` reports references to tokens that don't exist.
+- **Composable & Modular**: You build design systems from reusable, composable functions.
+- **Built-in Theming**: You create light and dark modes and custom themes.
+- **Framework Agnostic**: It works with React, Vue, Svelte, Solid, Astro and more.
+- **First-class DX**: You get IDE autocomplete, in-editor docs and static analysis.
 
-[Read more](https://styleframe.dev/docs) about Styleframe's philosophy and design principles.
-
-## Framework Integration
+## Framework integration
 
 Styleframe works with any framework:
 
@@ -103,11 +97,7 @@ See the [installation guide](https://styleframe.dev/docs/getting-started/install
 
 ## Documentation
 
-The full documentation is at [https://styleframe.dev](https://styleframe.dev), and these pages are a good place to start:
-
-- **[Getting Started](https://styleframe.dev/docs/getting-started/introduction)**: learn the basics
-- **[API Reference](https://styleframe.dev/docs/api/variables)**: the complete API documentation
-- **[Guides](https://styleframe.dev/docs/getting-started/guides)**: step-by-step tutorials
+The full documentation is at [https://styleframe.dev](https://styleframe.dev). Start with **[Getting Started](https://styleframe.dev/docs/getting-started/introduction)** to learn the basics, then read the complete API documentation in the **[API Reference](https://styleframe.dev/docs/api/variables)** and the step-by-step tutorials in the **[Guides](https://styleframe.dev/docs/getting-started/guides)**.
 
 ## Community
 
@@ -136,12 +126,7 @@ Styleframe is [MIT licensed](./LICENSE).
 
 ## Styleframe Pro
 
-[Styleframe Pro](https://styleframe.dev/pricing) adds advanced features:
-
-- Premium composables and design tokens
-- Advanced theming capabilities
-- Priority support
-- Commercial licenses
+[Styleframe Pro](https://styleframe.dev/pricing) adds premium composables and design tokens, advanced theming capabilities, priority support and commercial licenses.
 
 ---
 

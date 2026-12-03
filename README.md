@@ -15,23 +15,7 @@ Write everything from simple UI styles to full design systems with Styleframe's 
 
 ---
 
-## Features
-
-- **Type-safe CSS API**: You write your styles in TypeScript, so your editor checks every API call as you type. `styleframe check` reports references to tokens that don't exist, without building.
-- **Composable architecture**: You mix, match and reuse style logic as functions, variables and composables, and build your design system from ready-made parts.
-- **Zero-runtime by default**: The CSS is generated at build time, and only [Recipes](https://styleframe.dev/docs/api/recipes) (component variants) run in the browser, where they pick their classes through the small `@styleframe/runtime`.
-- **Built-in theming**: You create light, dark and custom themes in a few lines of code, with the `data-theme` attribute.
-- **Design token composables**: [`@styleframe/theme`](https://styleframe.dev/docs/theme/design-tokens) has design token composables for colors, spacing, typography, breakpoints and more, and its presets register 310 utilities and 74 modifiers.
-- **Framework agnostic**: It works with React, Vue, Svelte, Solid, Astro and any modern frontend stack.
-- **Figma sync**: You sync design tokens between code and Figma in both directions, for free, with the [W3C DTCG format](https://styleframe.dev/docs/getting-started/integrations/figma-plugin).
-
-## Where this fits
-
-Styleframe is the styles layer of the UXFront projects. It gives you the means to style a design system, like design tokens, themes, utilities, modifiers and `recipe()`, and it isn't a design system of its own. Its docs site builds on UXFront's shared site kit.
-
-[Inkline](https://inkline.io), the UI library, builds on Styleframe: each Inkline component takes its look from a recipe written with Styleframe, follows its [Open Components](https://opencomponents.dev) standard and is compiled to every framework by [Unframework](https://unframework.dev). Anything that names a component belongs to Inkline, so the component recipes that shipped in `@styleframe/theme` moved to a theme package of Inkline's own, `@inkline/theme`, in 4.0.0. The [UXFront vision](https://github.com/uxfront-com/.github/blob/main/VISION.md) says how the five projects connect and what each one's docs keep.
-
-## Quick Start
+## Install
 
 Use the CLI to initialize Styleframe in your project:
 
@@ -104,7 +88,23 @@ theme('dark', (ctx) => {
 export default s;
 ```
 
-## How It Works
+## Features
+
+- **Type-safe CSS API**: You write your styles in TypeScript, so your editor checks every API call as you type. `styleframe check` reports references to tokens that don't exist, without building.
+- **Composable architecture**: You mix, match and reuse style logic as functions, variables and composables, and build your design system from ready-made parts.
+- **Zero-runtime by default**: The CSS is generated at build time, and only [Recipes](https://styleframe.dev/docs/api/recipes) (component variants) run in the browser, where they pick their classes through the small `@styleframe/runtime`.
+- **Built-in theming**: You create light, dark and custom themes in a few lines of code, with the `data-theme` attribute.
+- **Design token composables**: [`@styleframe/theme`](https://styleframe.dev/docs/theme/design-tokens) has design token composables for colors, spacing, typography, breakpoints and more, and its presets register 310 utilities and 74 modifiers.
+- **Framework agnostic**: It works with React, Vue, Svelte, Solid, Astro and any modern frontend stack.
+- **Figma sync**: You sync design tokens between code and Figma in both directions, for free, with the [W3C DTCG format](https://styleframe.dev/docs/getting-started/integrations/figma-plugin).
+
+## Where this fits
+
+Styleframe is the styles layer of the UXFront projects. It gives you the means to style a design system, like design tokens, themes, utilities, modifiers and `recipe()`, and it isn't a design system of its own. Its docs site builds on UXFront's shared site kit.
+
+[Inkline](https://inkline.io), the UI library, builds on Styleframe: each Inkline component takes its look from a recipe written with Styleframe, follows its [Open Components](https://opencomponents.dev) standard and is compiled to every framework by [Unframework](https://unframework.dev). Anything that names a component belongs to Inkline, so the component recipes that shipped in `@styleframe/theme` moved to a theme package of Inkline's own, `@inkline/theme`, in 4.0.0. The [UXFront vision](https://github.com/uxfront-com/.github/blob/main/VISION.md) says how the five projects connect and what each one's docs keep.
+
+## How it works
 
 Styleframe is a **transpiler-first system**: you define design tokens, selectors, utilities and recipes in TypeScript, and the transpiler generates **dual outputs** from them:
 
@@ -135,7 +135,7 @@ Styleframe works with any modern frontend framework and build tool.
 
 See the [installation guide](https://styleframe.dev/docs/getting-started/installation) for setup instructions.
 
-## Figma Integration
+## Figma integration
 
 You can sync design tokens between your code and Figma for free, with no seat limits.
 
@@ -184,7 +184,7 @@ Read more about the [Figma plugin](https://styleframe.dev/figma).
 - [Node.js](https://nodejs.org/) v22.0.0 or higher
 - [pnpm](https://pnpm.io/) v10.7.1 or higher
 
-### Getting Started
+### Getting started
 
 ```bash
 # Clone the repository
