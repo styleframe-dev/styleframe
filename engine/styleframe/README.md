@@ -1,7 +1,3 @@
-# styleframe
-
-Styleframe is an open-source tool for writing type-safe, composable CSS in TypeScript, from design tokens and themes to utilities and recipes. It's built on what we learned from over 10 years of work on design systems for successful companies, to help you build your own.
-
 <div align="center">
   <img src="https://styleframe.dev/logotype-light.svg" alt="Styleframe" width="320" height="120">
 
@@ -18,6 +14,10 @@ Write everything from simple UI styles to full design systems with Styleframe’
 </div>
 
 ---
+
+# styleframe
+
+Styleframe is an open-source tool for writing type-safe, composable CSS in TypeScript, from design tokens and themes to utilities and recipes. It's built on what we learned from over 10 years of work on design systems for successful companies, to help you build your own.
 
 ## Install
 

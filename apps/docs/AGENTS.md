@@ -108,7 +108,8 @@ This table gives each page its type. The first row that matches a page's path, f
 | `apps/docs/content/docs/10.migration/**` | Guide | |
 | `apps/docs/content/changelog/*.md` | Changelog entry | |
 | `apps/docs/content/{home,landing,legal}/**` | skip | The homepage's code, the landing pages' Markdown copies and the legal text |
-| `README.md` | README | |
+| `README.md` | skip | Opens with a centered HTML logo and title, which the structure check can't read yet |
+| `engine/styleframe/README.md` | skip | Opens with a centered HTML logo and title, which the structure check can't read yet |
 | `{engine/*,theme,tooling/*}/README.md` | README | The published packages |
 
 Headings are in sentence case. These names keep their capitals in a heading, beside the ones `DOCS.md` lists:
