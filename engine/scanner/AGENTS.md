@@ -49,6 +49,7 @@ Styleframe utility classes follow the pattern: `_[modifiers:]name[:value]`
 | `_dark:hover:background:primary` | `background` | `primary` | `["dark", "hover"]` |
 | `_margin:[16px]` | `margin` | `[16px]` | `[]` (arbitrary) |
 | `_hidden` | `hidden` | `default` | `[]` |
+| `_--content-width:[40rem]` | `--content-width` | `[40rem]` | `[]` (custom property) |
 
 ### Scanning Pipeline
 
@@ -318,7 +319,7 @@ import { UTILITY_CLASS_PATTERN, ARBITRARY_VALUE_PATTERN, DEFAULT_EXTENSIONS, DEF
 
 | Constant | Value |
 |----------|-------|
-| `UTILITY_CLASS_PATTERN` | `/_[a-zA-Z][a-zA-Z0-9-]*(?::[a-zA-Z0-9._-]+\|:\[[^\]]+\])*/g` |
+| `UTILITY_CLASS_PATTERN` | `/_(?:[a-zA-Z][a-zA-Z0-9-]*\|--[a-zA-Z0-9_-]+)(?::[a-zA-Z0-9._-]+\|:\[[^\]]+\])*/g` |
 | `ARBITRARY_VALUE_PATTERN` | `/^\[(.+)\]$/` |
 | `DEFAULT_EXTENSIONS` | html, htm, vue, svelte, jsx, tsx, js, ts, astro, mdx, php, erb, twig, blade.php |
 | `DEFAULT_IGNORE_PATTERNS` | `**/node_modules/**`, `**/.git/**`, `**/dist/**`, `**/build/**`, `**/.next/**`, `**/.nuxt/**`, `**/coverage/**` |
@@ -337,7 +338,7 @@ import { UTILITY_CLASS_PATTERN, ARBITRARY_VALUE_PATTERN, DEFAULT_EXTENSIONS, DEF
 
 6. **Custom extractors for unsupported formats** — If your project uses a file format not covered by the built-in extractors, provide a custom `Extractor` with the appropriate `extensions` and `extract` function.
 
-7. **Arbitrary values use bracket syntax** — Users write `_margin:[16px]` for one-off values. The scanner parses the bracket content into `arbitraryValue` for direct CSS use.
+7. **Arbitrary values use bracket syntax** — Users write `_margin:[16px]` for one-off values. The scanner parses the bracket content into `arbitraryValue` for direct CSS use. A custom property takes the same syntax, `_--content-width:[40rem]`, and `createDynamicUtilities()` creates its utility when the class has a value.
 
 ## Source Files
 

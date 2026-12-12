@@ -9,13 +9,15 @@
  * - _background:[#1E3A8A] (arbitrary color)
  * - _hidden (default value, no suffix)
  * - _background:color.primary (dotted reference)
+ * - _--content-width:[40rem] (custom property)
  *
  * Pattern breakdown:
  * - `_` - Required prefix
- * - `[a-zA-Z][a-zA-Z0-9-]*` - First segment (modifier or name)
+ * - `[a-zA-Z][a-zA-Z0-9-]*|--[a-zA-Z0-9_-]+` - First segment (modifier, name or custom property)
  * - `(?::[a-zA-Z0-9._-]+|\:\[[^\]]+\])*` - Additional segments with `:` separator
  */
-export const UTILITY_CLASS_PATTERN = /_[a-zA-Z][a-zA-Z0-9-]*(?::[a-zA-Z0-9._-]+|:\[[^\]]+\])*/g;
+export const UTILITY_CLASS_PATTERN =
+	/_(?:[a-zA-Z][a-zA-Z0-9-]*|--[a-zA-Z0-9_-]+)(?::[a-zA-Z0-9._-]+|:\[[^\]]+\])*/g;
 
 /**
  * Pattern to extract the value from an arbitrary value bracket notation.

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createDynamicUtilities } from "./dynamic";
 import { matchUtilities } from "./matcher";
 import { registerMatchedUtilities } from "./register";
+import { quickScan } from "./scanner";
 import type { ParsedUtility, UtilityMatch } from "./types";
 
 function createParsedUtility(
@@ -120,6 +121,45 @@ describe("createDynamicUtilities", () => {
 		const count = createDynamicUtilities(s.root, matches);
 
 		expect(count).toBe(0);
+	});
+
+	it("creates a factory for a custom property name", () => {
+		const s = styleframe();
+		const parsed = createParsedUtility({
+			name: "--content--width",
+			value: "[2rem]",
+			isArbitrary: true,
+			arbitraryValue: "2rem",
+		});
+		const matches: Array<UtilityMatch> = [createUnmatchedMatch(parsed)];
+
+		const count = createDynamicUtilities(s.root, matches);
+
+		expect(count).toBe(1);
+		expect(matches[0]?.factory?.name).toBe("--content--width");
+	});
+
+	it("skips a custom property name with no value", () => {
+		const s = styleframe();
+		const parsed = createParsedUtility({ name: "--content--width", value: "default" });
+		const matches: Array<UtilityMatch> = [createUnmatchedMatch(parsed)];
+
+		const count = createDynamicUtilities(s.root, matches);
+
+		expect(count).toBe(0);
+		expect(matches[0]?.factory).toBeNull();
+	});
+
+	it("skips names that are not custom property identifiers", () => {
+		const s = styleframe();
+		const matches: Array<UtilityMatch> = ["--a.b", "--", "-x", "--a b"].map((name) =>
+			createUnmatchedMatch(createParsedUtility({ name, value: "[1px]", isArbitrary: true })),
+		);
+
+		const count = createDynamicUtilities(s.root, matches);
+
+		expect(count).toBe(0);
+		expect(matches.every((m) => m.factory === null)).toBe(true);
 	});
 
 	it("returns 0 when all matches have factories", () => {
@@ -248,5 +288,64 @@ describe("dynamic utilities end-to-end", () => {
 		const entry = factory?.values.find((v) => v.key === "[10px_20px]");
 		expect(entry).toBeDefined();
 		expect(entry?.value).toBe("10px 20px");
+	});
+
+	describe("custom properties", () => {
+		function scanAndRegister(className: string) {
+			const s = styleframe();
+			s.variable("size.lg", "2rem");
+			s.modifier("hover", ({ declarations }) => ({ "&:hover": declarations }));
+
+			const parsed = quickScan(`<div class="${className}"></div>`, "page.html");
+			registerMatchedUtilities(s.root, matchUtilities(parsed, s.root));
+
+			return s.root.children.filter((child) => child.type === "utility");
+		}
+
+		it("declares the custom property it names", () => {
+			const [rule] = scanAndRegister("_--content--width:[2rem]");
+
+			expect(rule?.declarations).toEqual({ "--content--width": "2rem" });
+		});
+
+		it("converts underscores to spaces in the value", () => {
+			const [rule] = scanAndRegister("_--content-width:[calc(100%_-_2rem)]");
+
+			expect(rule?.declarations).toEqual({ "--content-width": "calc(100% - 2rem)" });
+		});
+
+		it("resolves a token reference", () => {
+			const [rule] = scanAndRegister("_--content--width:[@size.lg]");
+
+			expect(rule?.declarations).toEqual({
+				"--content--width": { type: "reference", name: "size.lg" },
+			});
+		});
+
+		it("nests the declaration under a modifier", () => {
+			const rules = scanAndRegister("_hover:--content--width:[2rem]");
+			const hover = rules.find((rule) => rule.children.length > 0);
+
+			expect(hover?.declarations).toEqual({});
+			expect(hover?.children).toMatchObject([
+				{ query: "&:hover", declarations: { "--content--width": "2rem" } },
+			]);
+		});
+
+		it("generates nothing for a custom property with no value", () => {
+			expect(scanAndRegister("_--content--width")).toEqual([]);
+		});
+
+		it("keeps a registered utility with a custom property name", () => {
+			const s = styleframe();
+			s.utility("--content--width", ({ value }) => ({ "--content--width": value }));
+			const factory = s.root.utilities.find((u) => u.name === "--content--width");
+
+			const matches = matchUtilities(quickScan('<div class="_--content--width:[2rem]">'), s.root);
+			const count = createDynamicUtilities(s.root, matches);
+
+			expect(count).toBe(0);
+			expect(matches[0]?.factory).toBe(factory);
+		});
 	});
 });
