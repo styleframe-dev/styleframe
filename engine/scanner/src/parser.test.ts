@@ -139,6 +139,30 @@ describe("parseUtilityClass", () => {
 		});
 	});
 
+	describe("custom property parsing", () => {
+		it("should parse a custom property name with an arbitrary value", () => {
+			expect(parseUtilityClass("_--content--width:[2rem]")).toEqual({
+				raw: "_--content--width:[2rem]",
+				name: "--content--width",
+				value: "[2rem]",
+				modifiers: [],
+				isArbitrary: true,
+				arbitraryValue: "2rem",
+			});
+		});
+
+		it("should parse a custom property name with modifiers", () => {
+			expect(parseUtilityClass("_dark:hover:--content--width:[2rem]")).toEqual({
+				raw: "_dark:hover:--content--width:[2rem]",
+				name: "--content--width",
+				value: "[2rem]",
+				modifiers: ["dark", "hover"],
+				isArbitrary: true,
+				arbitraryValue: "2rem",
+			});
+		});
+	});
+
 	describe("invalid inputs", () => {
 		it("should return null for non-utility class", () => {
 			expect(parseUtilityClass("margin-sm")).toBeNull();
@@ -210,6 +234,25 @@ describe("extractUtilityClasses", () => {
 		expect(result).toContain("_padding:lg");
 		expect(result).not.toContain("btn");
 		expect(result).not.toContain("primary");
+	});
+
+	it("should extract custom property utilities", () => {
+		const content =
+			'<div class="_--content--width:[2rem] _hover:--content-width:[40rem] _--Size_2:[1px]">';
+		const result = extractUtilityClasses(content);
+
+		expect(result).toEqual([
+			"_--content--width:[2rem]",
+			"_hover:--content-width:[40rem]",
+			"_--Size_2:[1px]",
+		]);
+	});
+
+	it("should not extract custom properties outside a utility class", () => {
+		const content = "width: var(--x); --a: 1; a--b; _-x:[1px]";
+		const result = extractUtilityClasses(content);
+
+		expect(result).toHaveLength(0);
 	});
 
 	it("should extract using custom pattern", () => {

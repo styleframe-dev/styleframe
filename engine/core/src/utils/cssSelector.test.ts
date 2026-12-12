@@ -52,4 +52,25 @@ describe("classNameToCssSelector", () => {
 	it("should escape forward slashes", () => {
 		expect(classNameToCssSelector("_width:1/2")).toBe(String.raw`._width\:1\/2`);
 	});
+
+	it("should escape every other printable ASCII character", () => {
+		const special = "@+*!'\"=~$&<>{};?^|`\\";
+
+		for (const char of special) {
+			expect(classNameToCssSelector(`_a:[${char}]`)).toBe(
+				String.raw`._a\:\[` + `\\${char}` + String.raw`\]`,
+			);
+		}
+	});
+
+	it("should escape token references and calc operators", () => {
+		expect(classNameToCssSelector("_width:[@size.lg]")).toBe(String.raw`._width\:\[\@size\.lg\]`);
+		expect(classNameToCssSelector("_width:[calc(1rem_+_2px)]")).toBe(
+			String.raw`._width\:\[calc\(1rem_\+_2px\)\]`,
+		);
+	});
+
+	it("should not escape dashes, underscores, letters, digits or non-ASCII characters", () => {
+		expect(classNameToCssSelector("_--Size_2:é")).toBe(String.raw`._--Size_2\:é`);
+	});
 });
